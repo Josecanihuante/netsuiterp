@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "framework": "nextjs",
+  "buildCommand": "npm run build",
+  "outputDirectory": ".next",
+  "installCommand": "npm install",
+  "env": {
+    "NEXTAUTH_URL": "https://your-app.vercel.app",
+    "NEXT_PUBLIC_API_URL": "https://your-api.railway.app"
+  }
+}
