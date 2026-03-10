@@ -7,7 +7,7 @@ import structlog
 import sentry_sdk
 
 from app.core.config import settings
-from app.api.v1.routes import auth, accounts, journals, customers, invoices, bsc, budget, imports, users
+from app.api.v1.routes import auth, accounts, journals, customers, invoices, bsc, budget, imports, users, bpm, finance
 
 logger = structlog.get_logger()
 
@@ -69,9 +69,11 @@ app.include_router(accounts.router, prefix=prefix + "/accounts", tags=["Plan de 
 app.include_router(journals.router, prefix=prefix + "/journals", tags=["Libro Diario"])
 app.include_router(customers.router, prefix=prefix + "/customers", tags=["Clientes"])
 app.include_router(invoices.router, prefix=prefix + "/invoices", tags=["Facturas"])
-app.include_router(bsc.router, prefix=prefix + "/bsc", tags=["BSC"])
+app.include_router(bsc.router, prefix=prefix + "/bsc", tags=["BSC & KPIs"])
 app.include_router(budget.router, prefix=prefix + "/budget", tags=["Presupuesto"])
 app.include_router(imports.router, prefix=prefix + "/import", tags=["Importación"])
+app.include_router(bpm.router, prefix=prefix + "/bpm", tags=["BPM — Procesos"])
+app.include_router(finance.router, prefix=prefix + "/finance", tags=["Finance — Módulo Completo"])
 
 
 @app.get("/api/health")

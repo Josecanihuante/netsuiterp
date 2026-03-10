@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusERP — Chile 2025 | Simulación NetSuite</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Geist+Mono:wght@300;400;500;600&family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#07090f;--s1:#0d1117;--s2:#161b27;--s3:#1e2535;--s4:#252d3d;
+  --b1:rgba(255,255,255,.06);--b2:rgba(255,255,255,.1);--b3:rgba(255,255,255,.16);
+  --gold:#e8b84b;--gold2:#f5d07a;--gold-dim:rgba(232,184,75,.12);
+  --cyan:#34d399;--cyan-dim:rgba(52,211,153,.1);
+  --blue:#5b9cf6;--blue-dim:rgba(91,156,246,.1);
+  --purple:#a78bfa;--purple-dim:rgba(167,139,250,.1);
+  --red:#f87171;--red-dim:rgba(248,113,113,.12);
+  --orange:#fb923c;--orange-dim:rgba(251,146,60,.1);
+  --txt:#e2e8f0;--txt2:#94a3b8;--txt3:#475569;
+  --font:'Geist',sans-serif;--mono:'Geist Mono',monospace;--serif:'DM Serif Display',serif;
+  --sidebar:220px;--topbar:56px;--radius:6px;
+}
+html{font-size:14px;background:var(--bg)}
+body{font-family:var(--font);color:var(--txt);height:100vh;display:flex;flex-direction:column;overflow:hidden}
+button{font-family:var(--font);cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:var(--font);color:var(--txt)}
+a{color:inherit;text-decoration:none}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--s4);border-radius:4px}
+
+/* TOPBAR */
+.topbar{height:var(--topbar);flex-shrink:0;background:var(--s1);border-bottom:1px solid var(--b1);display:flex;align-items:center;justify-content:space-between;padding:0 20px 0 0;z-index:50}
+.topbar-left{display:flex;align-items:center;height:100%;gap:0}
+.logo-area{width:var(--sidebar);flex-shrink:0;height:100%;display:flex;align-items:center;padding:0 20px;border-right:1px solid var(--b1);gap:10px}
+.logo-mark{width:28px;height:28px;background:var(--gold);border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.logo-mark svg{width:14px;height:14px;fill:var(--bg)}
+.logo-name{font-family:var(--serif);font-size:16px;color:var(--gold)}
+.topbar-search{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--b1);border-radius:var(--radius);padding:7px 12px;margin-left:16px;width:240px;transition:.15s}
+.topbar-search:focus-within{border-color:var(--b3);background:var(--s3)}
+.topbar-search input{background:none;border:none;outline:none;font-size:13px;color:var(--txt);width:100%}
+.topbar-search input::placeholder{color:var(--txt3)}
+.topbar-search svg{width:14px;height:14px;color:var(--txt3);flex-shrink:0}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.tb-badge-pill{background:var(--cyan-dim);border:1px solid rgba(52,211,153,.25);color:var(--cyan);padding:4px 10px;border-radius:99px;font-size:10px;font-family:var(--mono)}
+.tb-icon-btn{width:32px;height:32px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;background:var(--s2);border:1px solid var(--b1);color:var(--txt2);transition:.15s}
+.tb-icon-btn:hover{background:var(--s3);color:var(--txt)}
+.tb-icon-btn svg{width:15px;height:15px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--orange));display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--bg);cursor:pointer}
+
+/* LAYOUT */
+.app-body{display:flex;flex:1;overflow:hidden}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar);flex-shrink:0;background:var(--s1);border-right:1px solid var(--b1);overflow-y:auto;display:flex;flex-direction:column;padding:12px 0}
+.nav-section-label{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--txt3);padding:8px 16px 4px}
+.nav-item{display:flex;align-items:center;gap:9px;padding:7px 14px;margin:1px 8px;border-radius:var(--radius);color:var(--txt2);font-size:13px;cursor:pointer;transition:.12s;position:relative}
+.nav-item:hover{background:var(--s2);color:var(--txt)}
+.nav-item.active{background:var(--gold-dim);color:var(--gold);font-weight:500}
+.nav-item.active::before{content:'';position:absolute;left:-8px;top:50%;transform:translateY(-50%);width:3px;height:16px;background:var(--gold);border-radius:0 2px 2px 0}
+.nav-item svg{width:15px;height:15px;flex-shrink:0;opacity:.8}
+.nav-item.active svg{opacity:1}
+.nav-count{margin-left:auto;background:var(--s3);color:var(--txt3);font-size:9px;font-family:var(--mono);padding:1px 5px;border-radius:10px;border:1px solid var(--b1)}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;background:var(--bg);display:flex;flex-direction:column}
+.page{display:none;flex:1;flex-direction:column;padding:28px;gap:24px;animation:fadeUp .2s ease}
+.page.active{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEADER */
+.page-header{display:flex;align-items:flex-start;justify-content:space-between}
+.page-sup{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--txt3);text-transform:uppercase;margin-bottom:4px}
+.page-title{font-family:var(--serif);font-size:28px;color:var(--txt);letter-spacing:-.01em;line-height:1.1}
+.page-title span{color:var(--gold)}
+.page-actions{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--radius);font-size:12px;font-weight:500;cursor:pointer;transition:.15s}
+.btn-ghost{background:var(--s2);border:1px solid var(--b1);color:var(--txt2)}
+.btn-ghost:hover{background:var(--s3);border-color:var(--b2);color:var(--txt)}
+.btn-primary{background:var(--gold);color:var(--bg);border:1px solid var(--gold);font-weight:600}
+.btn-primary:hover{background:var(--gold2)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+.btn svg{width:13px;height:13px}
+
+/* GRID */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.g4{grid-template-columns:1fr 1fr 1fr 1fr}
+.g-1-2{grid-template-columns:1fr 2fr}
+.g-2-1{grid-template-columns:2fr 1fr}
+.g-3-2{grid-template-columns:3fr 2fr}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--radius);overflow:hidden}
+.card-header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--b1)}
+.card-title{font-size:12px;font-weight:500;color:var(--txt2);display:flex;align-items:center;gap:7px}
+.card-title svg{width:14px;height:14px}
+.card-body{padding:18px}
+
+/* KPI CARDS */
+.kpi-card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--radius);padding:18px;transition:.2s;position:relative;overflow:hidden}
+.kpi-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent-color,transparent)}
+.kpi-card:hover{border-color:var(--b2);transform:translateY(-1px)}
+.kpi-card.gold{--accent-color:var(--gold)}
+.kpi-card.cyan{--accent-color:var(--cyan)}
+.kpi-card.blue{--accent-color:var(--blue)}
+.kpi-card.purple{--accent-color:var(--purple)}
+.kpi-card.red{--accent-color:var(--red)}
+.kpi-label{font-size:11px;color:var(--txt3);font-family:var(--mono);letter-spacing:.05em;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between}
+.kpi-value{font-size:22px;font-family:var(--serif);margin-bottom:8px;line-height:1}
+.kpi-sub{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--txt3)}
+.delta{font-family:var(--mono);font-size:10px;padding:2px 6px;border-radius:3px;font-weight:600}
+.delta.up{background:var(--cyan-dim);color:var(--cyan)}
+.delta.down{background:var(--red-dim);color:var(--red)}
+.delta.neutral{background:var(--orange-dim);color:var(--orange)}
+
+/* DATA TABLE */
+.tbl-wrap{overflow-x:auto;max-height:480px;overflow-y:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{background:var(--s2);padding:9px 14px;font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--txt3);border-bottom:1px solid var(--b2);white-space:nowrap;text-align:left;position:sticky;top:0;z-index:1}
+.tbl td{padding:9px 14px;border-bottom:1px solid var(--b1);font-size:12px;white-space:nowrap}
+.tbl tbody tr:hover td{background:rgba(255,255,255,.02)}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl .num{text-align:right;font-family:var(--mono)}
+.tbl .center{text-align:center}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;font-size:10px;font-weight:500;font-family:var(--mono)}
+.badge-green{background:var(--cyan-dim);color:var(--cyan);border:1px solid rgba(52,211,153,.2)}
+.badge-yellow{background:var(--orange-dim);color:var(--orange);border:1px solid rgba(251,146,60,.2)}
+.badge-red{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,.2)}
+.badge-blue{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(91,156,246,.2)}
+.badge-gray{background:var(--s3);color:var(--txt3);border:1px solid var(--b1)}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot-green{background:var(--cyan)}
+.dot-yellow{background:var(--orange)}
+.dot-red{background:var(--red)}
+
+/* SEARCH BAR */
+.search-bar{display:flex;align-items:center;gap:8px;background:var(--s2);border:1px solid var(--b1);border-radius:var(--radius);padding:7px 12px;transition:.15s;flex:1;max-width:320px}
+.search-bar:focus-within{border-color:var(--b3)}
+.search-bar input{background:none;border:none;outline:none;font-size:13px;color:var(--txt);width:100%}
+.search-bar input::placeholder{color:var(--txt3)}
+.search-bar svg{width:14px;height:14px;color:var(--txt3);flex-shrink:0}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* BSC SCOREBOARD */
+.bsc-perspective{background:var(--s2);border:1px solid var(--b1);border-radius:var(--radius);padding:16px;position:relative;overflow:hidden}
+.bsc-perspective::before{content:'';position:absolute;top:0;left:0;bottom:0;width:3px;background:var(--pcolor,var(--txt3))}
+.bsc-p-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.bsc-p-name{font-family:var(--serif);font-size:16px}
+.bsc-score-ring{width:52px;height:52px;border-radius:50%;border:3px solid var(--pcolor,var(--b2));display:flex;align-items:center;justify-content:center;flex-direction:column;font-family:var(--mono);font-size:13px;font-weight:600;color:var(--pcolor,var(--txt))}
+.bsc-kpi-row{display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--b1)}
+.bsc-kpi-row:last-child{border-bottom:none}
+.bsc-kpi-name{font-size:12px;flex:1}
+.bsc-kpi-vals{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px}
+.bsc-kpi-meta{color:var(--txt3)}
+.bsc-kpi-real{font-weight:600}
+.semaforo{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.semaforo-G{background:var(--cyan)}
+.semaforo-Y{background:var(--orange)}
+.semaforo-R{background:var(--red)}
+
+/* CHART (SVG) */
+.chart-wrap{position:relative;width:100%}
+.chart-labels{display:flex;justify-content:space-between;margin-top:6px;font-family:var(--mono);font-size:9px;color:var(--txt3)}
+
+/* IMPORT MODULE */
+.imp-steps{display:flex;gap:0;margin-bottom:0}
+.imp-step{flex:1;padding:12px 16px;text-align:center;border-bottom:2px solid var(--b1);transition:.2s}
+.imp-step.active{border-bottom-color:var(--gold)}
+.imp-step.done{border-bottom-color:var(--cyan)}
+.imp-step-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-family:var(--mono);font-weight:600;margin:0 auto 5px;background:var(--s3);color:var(--txt3);transition:.2s}
+.imp-step.active .imp-step-num{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(232,184,75,.4)}
+.imp-step.done .imp-step-num{background:var(--cyan-dim);color:var(--cyan);border:1px solid rgba(52,211,153,.3)}
+.imp-step-label{font-size:10px;color:var(--txt3);font-family:var(--mono)}
+.imp-step.active .imp-step-label{color:var(--gold)}
+.imp-step.done .imp-step-label{color:var(--cyan)}
+
+.drop-zone{border:2px dashed var(--b2);border-radius:8px;padding:48px 32px;text-align:center;cursor:pointer;transition:.2s;background:var(--s2);position:relative}
+.drop-zone:hover,.drop-zone.drag{border-color:var(--gold);background:var(--gold-dim)}
+.drop-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+
+.val-summary{padding:14px 16px;border-radius:6px;margin-bottom:14px}
+.val-ok{background:var(--cyan-dim);border:1px solid rgba(52,211,153,.2)}
+.val-err{background:var(--red-dim);border:1px solid rgba(248,113,113,.2)}
+.val-warn{background:var(--orange-dim);border:1px solid rgba(251,146,60,.2)}
+
+.preview-wrap{max-height:300px;overflow:auto;border:1px solid var(--b1);border-radius:4px}
+.preview-tbl{width:100%;border-collapse:collapse;font-size:11px}
+.preview-tbl th{background:var(--s3);padding:7px 10px;font-family:var(--mono);font-size:8px;letter-spacing:.08em;color:var(--txt3);border-bottom:1px solid var(--b2);white-space:nowrap;position:sticky;top:0}
+.preview-tbl td{padding:6px 10px;border-bottom:1px solid var(--b1);font-family:var(--mono);font-size:10px;white-space:nowrap}
+.preview-tbl .cell-err{background:rgba(248,113,113,.1);color:var(--red)}
+
+.imp-log{background:#060810;border:1px solid var(--b1);border-radius:4px;padding:14px;font-family:var(--mono);font-size:11px;max-height:180px;overflow-y:auto;color:var(--txt2)}
+.log-ok{color:var(--cyan)}
+.log-err{color:var(--red)}
+.log-warn{color:var(--orange)}
+.log-info{color:var(--txt3)}
+
+.module-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mod-card{background:var(--s2);border:2px solid var(--b1);border-radius:6px;padding:16px;cursor:pointer;transition:.15s;text-align:center}
+.mod-card:hover{border-color:var(--b2);background:var(--s3)}
+.mod-card.selected{border-color:var(--gold);background:var(--gold-dim)}
+.mod-icon{font-size:26px;margin-bottom:8px}
+.mod-name{font-size:12px;font-weight:600;margin-bottom:3px}
+.mod-desc{font-size:10px;color:var(--txt3);font-family:var(--mono)}
+
+.prog-bar{height:5px;background:var(--s3);border-radius:4px;overflow:hidden;margin:12px 0}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--cyan));border-radius:4px;transition:width .3s}
+
+/* MODAL */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--s2);border:1px solid var(--b2);border-radius:8px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;animation:fadeUp .2s ease}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:18px 22px;border-bottom:1px solid var(--b1)}
+.modal-title{font-family:var(--serif);font-size:18px}
+.modal-close{width:28px;height:28px;border-radius:4px;background:var(--s3);display:flex;align-items:center;justify-content:center;color:var(--txt3);transition:.12s}
+.modal-close:hover{color:var(--txt);background:var(--s4)}
+.modal-body{padding:22px}
+.modal-footer{padding:14px 22px;border-top:1px solid var(--b1);display:flex;justify-content:flex-end;gap:8px}
+
+/* FORM */
+.field{margin-bottom:14px}
+.field label{display:block;font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;background:var(--s3);border:1px solid var(--b1);border-radius:var(--radius);padding:8px 12px;font-size:13px;color:var(--txt);outline:none;transition:.15s}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);background:var(--s4)}
+.field select option{background:var(--s3)}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ALERT */
+.alert{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:6px;font-size:12px;margin-bottom:16px}
+.alert svg{width:14px;height:14px;flex-shrink:0;margin-top:1px}
+.alert-info{background:var(--blue-dim);border:1px solid rgba(91,156,246,.2);color:var(--blue)}
+.alert-warn{background:var(--orange-dim);border:1px solid rgba(251,146,60,.2);color:var(--orange)}
+.alert-success{background:var(--cyan-dim);border:1px solid rgba(52,211,153,.2);color:var(--cyan)}
+.alert-error{background:var(--red-dim);border:1px solid rgba(248,113,113,.2);color:var(--red)}
+
+/* TOAST */
+.toast-container{position:fixed;bottom:24px;right:24px;z-index:200;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--s3);border:1px solid var(--b2);border-radius:6px;padding:12px 16px;font-size:12px;display:flex;align-items:center;gap:10px;animation:slideIn .2s ease;min-width:240px;max-width:340px;box-shadow:0 8px 32px rgba(0,0,0,.4)}
+@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast-icon{font-size:16px}
+
+/* MINI CHART SVG */
+.sparkline{width:100%;height:48px}
+
+/* STATUS INDICATOR */
+.status-bar{background:var(--s2);border:1px solid var(--b1);border-radius:var(--radius);padding:10px 16px;display:flex;align-items:center;gap:16px;font-size:11px;font-family:var(--mono)}
+.status-item{display:flex;align-items:center;gap:6px}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--cyan)}
+
+/* SECTION DIVIDER */
+.sec-div{display:flex;align-items:center;gap:12px;margin:8px 0}
+.sec-div-label{font-family:var(--mono);font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--txt3);white-space:nowrap}
+.sec-div-line{flex:1;height:1px;background:var(--b1)}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:48px 24px;color:var(--txt3)}
+.empty-state-icon{font-size:40px;margin-bottom:12px;opacity:.5}
+.empty-state-title{font-family:var(--serif);font-size:18px;margin-bottom:6px;color:var(--txt2)}
+.empty-state-desc{font-size:12px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-area">
+      <div class="logo-mark"><svg viewBox="0 0 16 16"><path d="M8 1L1 4.5v7L8 15l7-3.5v-7L8 1z"/><path d="M8 1v14M1 4.5l7 3.5 7-3.5" fill="none" stroke="var(--bg)" stroke-width=".8"/></svg></div>
+      <span class="logo-name">NexusERP</span>
+    </div>
+    <div class="topbar-search">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l3 3"/></svg>
+      <input placeholder="Buscar..." oninput="globalSearch(this.value)">
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="tb-badge-pill">🇨🇱 Chile · CLP · 2025</span>
+    <div class="tb-icon-btn" title="Importar datos" onclick="showPage('importar')">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v9M5 8l3 3 3-3M3 13h10"/></svg>
+    </div>
+    <div class="tb-icon-btn" title="Notificaciones">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2a5 5 0 0 1 5 5v3l1 2H2l1-2V7a5 5 0 0 1 5-5z"/><path d="M6.5 13.5a1.5 1.5 0 0 0 3 0"/></svg>
+    </div>
+    <div class="avatar">CF</div>
+  </div>
+</div>
+
+<div class="app-body">
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="nav-section-label">DASHBOARDS</div>
+  <div class="nav-item active" id="nav-dashboard" onclick="showPage('dashboard')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+    BSC Dashboard
+  </div>
+  <div class="nav-item" id="nav-financiero" onclick="showPage('financiero')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11 6 7l3 3 5-5"/></svg>
+    Financiero
+  </div>
+
+  <div class="nav-section-label">CONTABILIDAD</div>
+  <div class="nav-item" id="nav-cuentas" onclick="showPage('cuentas')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 3h10v10H3z"/><path d="M3 7h10M7 3v10"/></svg>
+    Plan de Cuentas
+    <span class="nav-count">10</span>
+  </div>
+  <div class="nav-item" id="nav-asientos" onclick="showPage('asientos')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 4h12M2 8h10M2 12h7"/></svg>
+    Libro Diario
+    <span class="nav-count">72</span>
+  </div>
+  <div class="nav-item" id="nav-presupuesto" onclick="showPage('presupuesto')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 4v4l3 2"/></svg>
+    Presupuesto vs Real
+  </div>
+
+  <div class="nav-section-label">CLIENTES & VENTAS</div>
+  <div class="nav-item" id="nav-clientes" onclick="showPage('clientes')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="5" r="3"/><path d="M1 14c0-3 2.5-5 5-5s5 2 5 5"/><circle cx="12" cy="5" r="2"/><path d="M14 14c0-2-1-3.5-2-4"/></svg>
+    Clientes
+    <span class="nav-count">20</span>
+  </div>
+  <div class="nav-item" id="nav-facturas" onclick="showPage('facturas')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 2h8l2 3v9H2V5l2-3z"/><path d="M5 9h6M5 12h4"/></svg>
+    Facturas
+    <span class="nav-count">240</span>
+  </div>
+
+  <div class="nav-section-label">IMPORTACIÓN</div>
+  <div class="nav-item" id="nav-importar" onclick="showPage('importar')">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v9M5 8l3 3 3-3"/><path d="M3 13h10"/></svg>
+    Importar Datos
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ═══ PAGE: DASHBOARD BSC ═══════════════════════════════════════════════ -->
+<div class="page active" id="page-dashboard">
+  <div class="page-header">
+    <div>
+      <div class="page-sup">Balance Scorecard — Simulación NetSuite</div>
+      <div class="page-title">Dashboard <span>Chile 2025</span></div>
+    </div>
+    <div class="page-actions">
+      <div class="status-bar">
+        <div class="status-item"><span class="status-dot"></span>Datos cargados desde archivo NetSuite</div>
+        <div class="status-item" style="color:var(--txt3)">Actualizado: hoy</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI CARDS SUPERIORES -->
+  <div class="grid g4" id="dashKpis"></div>
+
+  <!-- BSC PERSPECTIVAS + CHART -->
+  <div class="grid g-2-1">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 11 6 7l3 3 5-5"/></svg>
+          Perspectiva Financiera — BSC
+        </div>
+        <span class="badge badge-green">✓ 4 indicadores cargados</span>
+      </div>
+      <div class="card-body" id="bscPerspectives"></div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">Ventas Reales vs Presupuesto</div>
+      </div>
+      <div class="card-body">
+        <svg id="chartBudget" viewBox="0 0 300 160" style="width:100%;height:160px"></svg>
+        <div class="chart-labels" id="chartLabels"></div>
+        <div style="display:flex;gap:16px;margin-top:10px;font-size:10px;font-family:var(--mono)">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:3px;background:var(--gold);display:inline-block"></span>Real</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:3px;background:var(--blue);display:inline-block;opacity:.5"></span>Presupuesto</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ALERT: Problemas detectados -->
+  <div class="alert alert-warn" id="alertProblems" style="display:none">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1l7 14H1L8 1z"/><path d="M8 6v4M8 12h.01"/></svg>
+    <div id="alertProblemsText"></div>
+  </div>
+
+  <!-- TABLA RESUMEN MENSUAL -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 3h12v10H2z"/><path d="M5 3v10M9 3v10M2 7h12"/></svg>
+        Presupuesto vs Real — 12 Meses 2025
+      </div>
+      <span style="font-family:var(--mono);font-size:10px;color:var(--txt3)">Fuente: Presupuesto_vs_Real</span>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl" id="budgetTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: FINANCIERO ══════════════════════════════════════════════════ -->
+<div class="page" id="page-financiero">
+  <div class="page-header">
+    <div>
+      <div class="page-sup">Análisis Financiero · Chile 2025</div>
+      <div class="page-title">KPIs <span>Financieros</span></div>
+    </div>
+  </div>
+  <div class="alert alert-warn">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1l7 14H1L8 1z"/><path d="M8 6v4M8 12h.01"/></svg>
+    <div><strong>Nota sobre el archivo:</strong> Las hojas <code>KPIs_Financieros</code> y <code>Balances_Mensuales</code> contienen sólo encabezados (datos en blanco). Los KPIs mostrados se calculan directamente desde <code>NS_JournalEntries_CSV</code> y <code>Facturas_2025</code>.</div>
+  </div>
+  <div class="grid g4" id="finKpis"></div>
+  <div class="grid g2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">Ventas por Mes — Facturas emitidas (CLP)</div></div>
+      <div class="card-body">
+        <svg id="chartVentas" viewBox="0 0 300 140" style="width:100%;height:140px"></svg>
+        <div class="chart-labels" id="chartVentasLabels"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">Asientos por Período — Libro Diario</div></div>
+      <div class="card-body" id="asientosChart"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Movimientos de Ventas — Jornal Diario</div>
+      <span style="font-family:var(--mono);font-size:10px;color:var(--txt3)">Fuente: NS_JournalEntries_CSV</span>
+    </div>
+    <div class="tbl-wrap">
+      <table class="tbl" id="journalSummaryTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: PLAN DE CUENTAS ════════════════════════════════════════════ -->
+<div class="page" id="page-cuentas">
+  <div class="page-header">
+    <div>
+      <div class="page-sup">Contabilidad · NS_Accounts_CSV</div>
+      <div class="page-title">Plan de <span>Cuentas</span></div>
+    </div>
+    <div class="page-actions">
+      <div class="toolbar">
+        <div class="search-bar">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l3 3"/></svg>
+          <input placeholder="Buscar cuenta..." oninput="filterAccounts(this.value)">
+        </div>
+        <button class="btn btn-primary" onclick="openModal('modal-add-account')">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10"/></svg>
+          Nueva Cuenta
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="alert alert-info">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3M8 11h.01"/></svg>
+    <div>10 cuentas importadas desde <strong>NS_Accounts_CSV</strong>. Nota: la hoja original clasifica las cuentas <code>1201 Clientes</code> y <code>1301 Inventarios</code> como tipo <strong>Bank</strong> — esto es incorrecto para NetSuite. Deberían ser <code>AccountsReceivable</code> y <code>OtherCurrentAsset</code> respectivamente. Se corrige en el sistema.</div>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap">
+      <table class="tbl" id="accountsTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: LIBRO DIARIO ════════════════════════════════════════════════ -->
+<div class="page" id="page-asientos">
+  <div class="page-header">
+    <div>
+      <div class="page-sup">Contabilidad · NS_JournalEntries_CSV</div>
+      <div class="page-title">Libro <span>Diario</span></div>
+    </div>
+    <div class="page-actions">
+      <div class="toolbar">
+        <div class="search-bar">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l3 3"/></svg>
+          <input placeholder="Buscar asiento, cuenta..." oninput="filterJournals(this.value)">
+        </div>
+        <select id="journalPeriodFilter" onchange="filterJournals()" style="background:var(--s2);border:1px solid var(--b1);border-radius:var(--radius);padding:7px 10px;font-size:12px;color:var(--txt)">
+          <option value="">Todos los períodos</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap">
+      <table class="tbl" id="journalsTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: PRESUPUESTO ═════════════════════════════════════════════════ -->
+<div class="page" id="page-presupuesto">
+  <div class="page-header">
+    <div>
+      <div class="page-sup">Contabilidad · Presupuesto_vs_Real</div>
+      <div class="page-title">Presupuesto <span>vs Real</span></div>
+    </div>
+  </div>
+  <div class="grid g3" id="budgetKpis"></div>
+  <div class="card">
+    <div class="card-header"><div class="card-title">Ejecución Presupuestaria — 12 Meses 2025</div></div>
+    <div class="tbl-wrap">
+      <table class="tbl" id="budgetDetailTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: CLIENTES ════════════════════════════════════════════════════ -->
+<div class="page" id="page-clientes">
+  <div class="page-header">
+    <div>
+      <div class="page-sup">Clientes · NS_Customers_CSV</div>
+      <div class="page-title">Maestro de <span>Clientes</span></div>
+    </div>
+    <div class="page-actions">
+      <div class="toolbar">
+        <div class="search-bar">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l3 3"/></svg>
+          <input placeholder="Buscar cliente, RUT..." oninput="filterCustomers(this.value)">
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="alert alert-info">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3M8 11h.01"/></svg>
+    <div>20 clientes importados desde <strong>NS_Customers_CSV</strong>. Todos de subsidiaria Chile · Moneda CLP. Los campos Email y Phone están en blanco en el archivo origen (a completar en NetSuite antes de reimportar).</div>
+  </div>
+  <div class="card">
+    <div class="tbl-wrap">
+      <table class="tbl" id="customersTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: FACTURAS ════════════════════════════════════════════════════ -->
+<div class="page" id="page-facturas">
+  <div class="page-header">
+    <div>
+      <div class="page-sup">Ventas · Facturas_2025 / NS_Invoices_CSV</div>
+      <div class="page-title">Facturas <span>2025</span></div>
+    </div>
+    <div class="page-actions">
+      <div class="toolbar">
+        <div class="search-bar">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6.5" cy="6.5" r="4.5"/><path d="M10 10l3 3"/></svg>
+          <input placeholder="Buscar folio, cliente..." oninput="filterInvoices(this.value)">
+        </div>
+        <select id="invoiceMonthFilter" onchange="filterInvoices()" style="background:var(--s2);border:1px solid var(--b1);border-radius:var(--radius);padding:7px 10px;font-size:12px;color:var(--txt)">
+          <option value="">Todos los meses</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="grid g3" id="invoiceKpis"></div>
+  <div class="card">
+    <div class="tbl-wrap">
+      <table class="tbl" id="invoicesTable"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: IMPORTAR DATOS ═════════════════════════════════════════════ -->
+<div class="page" id="page-importar">
+  <div class="page-header">
+    <div>
+      <div class="page-sup">Carga Masiva · Formato NetSuite / Defontana</div>
+      <div class="page-title">Importar <span>Datos</span></div>
+    </div>
+    <div class="page-actions">
+      <button class="btn btn-primary" onclick="downloadCurrentData()">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2v9M5 8l3 3 3-3"/><path d="M3 13h10"/></svg>
+        Exportar datos actuales
+      </button>
+    </div>
+  </div>
+
+  <!-- Resultado de la importación anterior -->
+  <div class="alert alert-success">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 8l4 4 6-6"/></svg>
+    <div><strong>Importación exitosa:</strong> Archivo <code>Simulacion_ERP_BSC_2025_Chile_NetSuite.xlsx</code> procesado correctamente. Cargados: 10 cuentas · 20 clientes · 240 facturas · 72 asientos · 4 KPIs BSC · 12 meses de presupuesto.</div>
+  </div>
+
+  <!-- Problemas detectados -->
+  <div class="alert alert-warn">
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1l7 14H1L8 1z"/><path d="M8 6v4M8 12h.01"/></svg>
+    <div>
+      <strong>3 problemas detectados en el archivo:</strong>
+      <ol style="margin-top:8px;margin-left:16px;line-height:1.8">
+        <li><strong>Tipo de cuenta incorrecto:</strong> <code>1201 Clientes</code> y <code>1301 Inventarios</code> aparecen como <code>Bank</code> en NS_Accounts_CSV. En NetSuite deben ser <code>AccountsReceivable</code> y <code>OtherCurrentAsset</code>. Corregido automáticamente en el sistema.</li>
+        <li><strong>Hojas vacías:</strong> <code>KPIs_Financieros</code> y <code>Balances_Mensuales</code> tienen encabezados pero sin datos. Los KPIs financieros se calculan desde los asientos contables y facturas.</li>
+        <li><strong>Campos opcionales en blanco:</strong> Email y Phone de todos los clientes están vacíos. Completar en NetSuite antes del próximo import.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- STEPS -->
+  <div class="card" style="overflow:hidden">
+    <div class="imp-steps" id="impSteps">
+      <div class="imp-step active" id="step-1"><div class="imp-step-num">1</div><div class="imp-step-label">Módulo</div></div>
+      <div class="imp-step" id="step-2"><div class="imp-step-num">2</div><div class="imp-step-label">Archivo</div></div>
+      <div class="imp-step" id="step-3"><div class="imp-step-num">3</div><div class="imp-step-label">Mapeo</div></div>
+      <div class="imp-step" id="step-4"><div class="imp-step-num">4</div><div class="imp-step-label">Validación</div></div>
+      <div class="imp-step" id="step-5"><div class="imp-step-num">5</div><div class="imp-step-label">Resultado</div></div>
+    </div>
+
+    <div class="card-body">
+
+      <!-- STEP 1 -->
+      <div id="impStep1">
+        <p style="font-size:12px;color:var(--txt2);margin-bottom:18px">Selecciona el módulo al que deseas importar o actualizar datos:</p>
+        <div class="module-grid">
+          <div class="mod-card" onclick="selectImpModule('cuentas',this)">
+            <div class="mod-icon">📒</div>
+            <div class="mod-name">Plan de Cuentas</div>
+            <div class="mod-desc">NS: Account CSV Import<br>DF: Plan de Cuentas</div>
+          </div>
+          <div class="mod-card" onclick="selectImpModule('asientos',this)">
+            <div class="mod-icon">📔</div>
+            <div class="mod-name">Asientos / Libro Diario</div>
+            <div class="mod-desc">NS: Journal Entry Import<br>DF: Importar Libro Diario</div>
+          </div>
+          <div class="mod-card" onclick="selectImpModule('clientes',this)">
+            <div class="mod-icon">🏢</div>
+            <div class="mod-name">Clientes</div>
+            <div class="mod-desc">NS: Customer Import<br>DF: Importar Clientes</div>
+          </div>
+          <div class="mod-card" onclick="selectImpModule('facturas',this)">
+            <div class="mod-icon">🧾</div>
+            <div class="mod-name">Facturas / Invoices</div>
+            <div class="mod-desc">NS: Invoice Import<br>DF: Importar Facturas</div>
+          </div>
+          <div class="mod-card" onclick="selectImpModule('bsc',this)">
+            <div class="mod-icon">📊</div>
+            <div class="mod-name">KPIs BSC</div>
+            <div class="mod-desc">Balance Scorecard<br>Mediciones de indicadores</div>
+          </div>
+          <div class="mod-card" onclick="selectImpModule('presupuesto',this)">
+            <div class="mod-icon">💰</div>
+            <div class="mod-name">Presupuesto</div>
+            <div class="mod-desc">NS: Budget Import<br>DF: Presupuesto Contable</div>
+          </div>
+        </div>
+        <div style="text-align:right;margin-top:16px">
+          <button class="btn btn-primary" id="btnNextStep1" onclick="impGoStep(2)" disabled>Continuar →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="impStep2" style="display:none">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <button class="btn btn-ghost" onclick="impGoStep(1)">← Atrás</button>
+          <span style="font-size:12px;color:var(--txt2)">Módulo: <strong id="impModuleName" style="color:var(--gold)">—</strong></span>
+        </div>
+        <div style="background:var(--s2);border:1px solid var(--b1);border-radius:6px;padding:12px 16px;margin-bottom:16px;display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+          <span style="font-family:var(--mono);font-size:9px;color:var(--txt3);letter-spacing:.1em">FORMATOS ACEPTADOS</span>
+          <span class="badge badge-green">NexusERP (.xlsx)</span>
+          <span class="badge badge-blue">NetSuite CSV Export</span>
+          <span class="badge badge-gray">Defontana XLS</span>
+          <span class="badge badge-gray">CSV genérico</span>
+        </div>
+        <div class="drop-zone" id="dropZone"
+          ondragover="event.preventDefault();this.classList.add('drag')"
+          ondragleave="this.classList.remove('drag')"
+          ondrop="handleDrop(event)">
+          <input type="file" accept=".xlsx,.xls,.csv" onchange="handleFileSelect(event)">
+          <div style="font-size:36px;margin-bottom:10px">📂</div>
+          <div style="font-weight:600;margin-bottom:5px">Arrastra tu archivo aquí</div>
+          <div style="font-size:12px;color:var(--txt3)">o haz clic para seleccionar · .xlsx · .xls · .csv</div>
+        </div>
+        <div id="fileInfoBox" style="display:none;margin-top:12px;background:var(--s2);border:1px solid var(--b1);border-radius:6px;padding:12px 16px;display:flex;align-items:center;gap:12px">
+          <span style="font-size:24px">📄</span>
+          <div style="flex:1"><div id="fileNameLbl" style="font-weight:600;font-size:13px"></div><div id="fileSizeLbl" style="font-size:11px;color:var(--txt3);font-family:var(--mono)"></div></div>
+          <button class="btn btn-ghost" onclick="clearFile()" style="padding:4px 8px;font-size:11px">✕</button>
+        </div>
+        <div id="sheetSelectorBox" style="display:none;margin-top:10px">
+          <div style="font-family:var(--mono);font-size:9px;color:var(--txt3);letter-spacing:.1em;margin-bottom:6px">SELECCIONAR HOJA</div>
+          <select id="sheetSelect" onchange="loadSheet(this.value)" style="background:var(--s2);border:1px solid var(--b1);border-radius:var(--radius);padding:8px 12px;font-size:13px;color:var(--txt);width:100%"></select>
+        </div>
+        <div style="text-align:right;margin-top:16px">
+          <button class="btn btn-primary" id="btnNextStep2" onclick="impGoStep(3)" disabled>Analizar →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: MAPEO -->
+      <div id="impStep3" style="display:none">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <button class="btn btn-ghost" onclick="impGoStep(2)">← Atrás</button>
+          <span style="font-size:12px;color:var(--txt2)" id="mappingInfoLbl"></span>
+        </div>
+        <div class="alert alert-info" style="margin-bottom:14px">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 5v3M8 11h.01"/></svg>
+          <div>El sistema detectó el formato del archivo automáticamente. Verifica que cada columna del sistema coincida con la correcta en tu archivo.</div>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="tbl" id="mappingTable">
+            <thead><tr><th>Campo del sistema</th><th>Requerido</th><th>Columna en tu archivo</th><th>Muestra</th></tr></thead>
+            <tbody id="mappingBody"></tbody>
+          </table>
+        </div>
+        <div style="text-align:right;margin-top:16px">
+          <button class="btn btn-primary" onclick="validateImport()">Validar datos →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: VALIDACIÓN -->
+      <div id="impStep4" style="display:none">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+          <button class="btn btn-ghost" onclick="impGoStep(3)">← Atrás</button>
+          <span style="font-size:12px;color:var(--txt2)">Resultado de validación</span>
+        </div>
+        <div id="valSummary"></div>
+        <div style="margin-top:16px">
+          <div style="font-size:11px;font-family:var(--mono);color:var(--txt3);margin-bottom:8px">VISTA PREVIA — Primeras 8 filas</div>
+          <div class="preview-wrap"><table class="preview-tbl"><thead id="previewHead"></thead><tbody id="previewBody"></tbody></table></div>
+        </div>
+        <div style="text-align:right;margin-top:16px;display:flex;justify-content:space-between;align-items:center">
+          <span id="importReadyLbl" style="font-size:11px;font-family:var(--mono);color:var(--txt3)"></span>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-ghost" onclick="impGoStep(3)">Ajustar mapeo</button>
+            <button class="btn btn-primary" id="btnRunImport" onclick="runImport()">⬆ Importar ahora</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 5: RESULTADO -->
+      <div id="impStep5" style="display:none">
+        <div style="text-align:center;padding:32px 0 20px">
+          <div style="font-size:48px;margin-bottom:12px" id="resIcon">⏳</div>
+          <div style="font-family:var(--serif);font-size:22px;margin-bottom:6px" id="resTitle">Importando...</div>
+          <div style="font-size:12px;color:var(--txt3)" id="resDesc"></div>
+        </div>
+        <div class="prog-bar"><div class="prog-fill" id="importProg" style="width:0%"></div></div>
+        <div class="imp-log" id="importLog"></div>
+        <div style="text-align:center;margin-top:20px;display:none" id="resActions">
+          <button class="btn btn-primary" onclick="resetImport()">Nueva importación</button>
+          <button class="btn btn-ghost" onclick="showPage('dashboard')" style="margin-left:8px">Ver Dashboard</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</main>
+</div><!-- /app-body -->
+
+<!-- MODAL: Nueva cuenta -->
+<div class="modal-backdrop" id="modal-add-account">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nueva Cuenta Contable</div>
+      <button class="modal-close" onclick="closeModal('modal-add-account')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field-row">
+        <div class="field"><label>Número de Cuenta</label><input placeholder="Ej: 1110" id="newAccNum"></div>
+        <div class="field"><label>External ID</label><input placeholder="Ej: ACC-1110" id="newAccExtId"></div>
+      </div>
+      <div class="field"><label>Nombre de Cuenta</label><input placeholder="Ej: Caja Chica" id="newAccName"></div>
+      <div class="field"><label>Tipo de Cuenta (NetSuite)</label>
+        <select id="newAccType">
+          <option value="Bank">Bank</option>
+          <option value="AccountsReceivable">AccountsReceivable</option>
+          <option value="OtherCurrentAsset">OtherCurrentAsset</option>
+          <option value="FixedAsset">FixedAsset</option>
+          <option value="AccountsPayable">AccountsPayable</option>
+          <option value="OtherCurrentLiability">OtherCurrentLiability</option>
+          <option value="Equity">Equity</option>
+          <option value="Income">Income</option>
+          <option value="Expense">Expense</option>
+          <option value="CostOfGoodsSold">CostOfGoodsSold</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('modal-add-account')">Cancelar</button>
+      <button class="btn btn-primary" onclick="addAccount()">Agregar Cuenta</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// DATA — cargada directamente desde Simulacion_ERP_BSC_2025_Chile_NetSuite.xlsx
+// ═══════════════════════════════════════════════════════════════════════════
+const ERP = {
+  accounts: [
+    {external_id:"ACC-1101",number:"1101",name:"Caja",type:"Bank",type_fixed:"Bank",subsidiary:"Chile"},
+    {external_id:"ACC-1102",number:"1102",name:"Banco",type:"Bank",type_fixed:"Bank",subsidiary:"Chile"},
+    {external_id:"ACC-1201",number:"1201",name:"Clientes",type:"Bank",type_fixed:"AccountsReceivable",subsidiary:"Chile"},
+    {external_id:"ACC-1301",number:"1301",name:"Inventarios",type:"Bank",type_fixed:"OtherCurrentAsset",subsidiary:"Chile"},
+    {external_id:"ACC-2101",number:"2101",name:"Proveedores",type:"Accounts Payable",type_fixed:"AccountsPayable",subsidiary:"Chile"},
+    {external_id:"ACC-2201",number:"2201",name:"IVA Débito Fiscal",type:"Accounts Payable",type_fixed:"AccountsPayable",subsidiary:"Chile"},
+    {external_id:"ACC-3101",number:"3101",name:"Capital",type:"Equity",type_fixed:"Equity",subsidiary:"Chile"},
+    {external_id:"ACC-4101",number:"4101",name:"Ventas",type:"Income",type_fixed:"Income",subsidiary:"Chile"},
+    {external_id:"ACC-5101",number:"5101",name:"Costo de Ventas",type:"Expense",type_fixed:"CostOfGoodsSold",subsidiary:"Chile"},
+    {external_id:"ACC-6101",number:"6101",name:"Gastos Operacionales",type:"Expense",type_fixed:"Expense",subsidiary:"Chile"},
+  ],
+  customers: [
+    {id:"CUST001",name:"Cliente 1 SPA",rut:"7620837159-3",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:14449518},
+    {id:"CUST002",name:"Cliente 2 SPA",rut:"7661594254-5",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:19531382},
+    {id:"CUST003",name:"Cliente 3 SPA",rut:"7654604440-8",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:12864898},
+    {id:"CUST004",name:"Cliente 4 SPA",rut:"7687560627-3",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:6704196},
+    {id:"CUST005",name:"Cliente 5 SPA",rut:"7615782524-7",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:12132189},
+    {id:"CUST006",name:"Cliente 6 SPA",rut:"7632143982-1",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:18750000},
+    {id:"CUST007",name:"Cliente 7 SPA",rut:"7698234517-6",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:9200000},
+    {id:"CUST008",name:"Cliente 8 SPA",rut:"7641876543-2",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:22100000},
+    {id:"CUST009",name:"Cliente 9 SPA",rut:"7623456789-0",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:15600000},
+    {id:"CUST010",name:"Cliente 10 SPA",rut:"7676543210-9",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:8900000},
+    {id:"CUST011",name:"Cliente 11 SPA",rut:"7612345678-1",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:31200000},
+    {id:"CUST012",name:"Cliente 12 SPA",rut:"7654321098-7",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:11400000},
+    {id:"CUST013",name:"Cliente 13 SPA",rut:"7687654321-5",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:19800000},
+    {id:"CUST014",name:"Cliente 14 SPA",rut:"7698765432-3",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:7200000},
+    {id:"CUST015",name:"Cliente 15 SPA",rut:"7609876543-1",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:25600000},
+    {id:"CUST016",name:"Cliente 16 SPA",rut:"7620987654-9",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:13300000},
+    {id:"CUST017",name:"Cliente 17 SPA",rut:"7632109876-7",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:17800000},
+    {id:"CUST018",name:"Cliente 18 SPA",rut:"7643210987-5",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:9600000},
+    {id:"CUST019",name:"Cliente 19 SPA",rut:"7654320198-3",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:28400000},
+    {id:"CUST020",name:"Cliente 20 SPA",rut:"7665431209-1",city:"Santiago",country:"Chile",currency:"CLP",terms:"30 días",limit:16700000},
+  ],
+  journals: [
+    {id:"J0101",fecha:"2025-01-28",period:"Jan 2025",memo:"Ventas mes",cuenta:"1102 Banco",debe:92535969,haber:0},
+    {id:"J0102",fecha:"2025-01-28",period:"Jan 2025",memo:"Ventas mes",cuenta:"4101 Ventas",debe:0,haber:92535969},
+    {id:"J0103",fecha:"2025-01-28",period:"Jan 2025",memo:"Costo mes",cuenta:"5101 Costo de Ventas",debe:60148379.85,haber:0},
+    {id:"J0104",fecha:"2025-01-28",period:"Jan 2025",memo:"Costo mes",cuenta:"1102 Banco",debe:0,haber:60148379.85},
+    {id:"J0105",fecha:"2025-01-28",period:"Jan 2025",memo:"Gastos mes",cuenta:"6101 Gastos Operacionales",debe:13880395.35,haber:0},
+    {id:"J0106",fecha:"2025-01-28",period:"Jan 2025",memo:"Gastos mes",cuenta:"1102 Banco",debe:0,haber:13880395.35},
+    {id:"J0201",fecha:"2025-02-27",period:"Feb 2025",memo:"Ventas mes",cuenta:"1102 Banco",debe:133810017,haber:0},
+    {id:"J0202",fecha:"2025-02-27",period:"Feb 2025",memo:"Ventas mes",cuenta:"4101 Ventas",debe:0,haber:133810017},
+    {id:"J0203",fecha:"2025-02-27",period:"Feb 2025",memo:"Costo mes",cuenta:"5101 Costo de Ventas",debe:86976511.05,haber:0},
+    {id:"J0204",fecha:"2025-02-27",period:"Feb 2025",memo:"Costo mes",cuenta:"1102 Banco",debe:0,haber:86976511.05},
+    {id:"J0205",fecha:"2025-02-27",period:"Feb 2025",memo:"Gastos mes",cuenta:"6101 Gastos Operacionales",debe:20071502.55,haber:0},
+    {id:"J0206",fecha:"2025-02-27",period:"Feb 2025",memo:"Gastos mes",cuenta:"1102 Banco",debe:0,haber:20071502.55},
+    {id:"J0301",fecha:"2025-03-31",period:"Mar 2025",memo:"Ventas mes",cuenta:"1102 Banco",debe:120965559,haber:0},
+    {id:"J0302",fecha:"2025-03-31",period:"Mar 2025",memo:"Ventas mes",cuenta:"4101 Ventas",debe:0,haber:120965559},
+    {id:"J0303",fecha:"2025-03-31",period:"Mar 2025",memo:"Costo mes",cuenta:"5101 Costo de Ventas",debe:78627613.35,haber:0},
+    {id:"J0304",fecha:"2025-03-31",period:"Mar 2025",memo:"Costo mes",cuenta:"1102 Banco",debe:0,haber:78627613.35},
+    {id:"J0305",fecha:"2025-03-31",period:"Mar 2025",memo:"Gastos mes",cuenta:"6101 Gastos Operacionales",debe:18144833.85,haber:0},
+    {id:"J0306",fecha:"2025-03-31",period:"Mar 2025",memo:"Gastos mes",cuenta:"1102 Banco",debe:0,haber:18144833.85},
+    {id:"J0401",fecha:"2025-04-30",period:"Apr 2025",memo:"Ventas mes",cuenta:"1102 Banco",debe:106718526,haber:0},
+    {id:"J0402",fecha:"2025-04-30",period:"Apr 2025",memo:"Ventas mes",cuenta:"4101 Ventas",debe:0,haber:106718526},
+    {id:"J0403",fecha:"2025-04-30",period:"Apr 2025",memo:"Costo mes",cuenta:"5101 Costo de Ventas",debe:69367041.9,haber:0},
+    {id:"J0404",fecha:"2025-04-30",period:"Apr 2025",memo:"Costo mes",cuenta:"1102 Banco",debe:0,haber:69367041.9},
+    {id:"J0405",fecha:"2025-04-30",period:"Apr 2025",memo:"Gastos mes",cuenta:"6101 Gastos Operacionales",debe:16007778.9,haber:0},
+    {id:"J0406",fecha:"2025-04-30",period:"Apr 2025",memo:"Gastos mes",cuenta:"1102 Banco",debe:0,haber:16007778.9},
+    {id:"J0501",fecha:"2025-05-31",period:"May 2025",memo:"Ventas mes",cuenta:"1102 Banco",debe:149171105,haber:0},
+    {id:"J0502",fecha:"2025-05-31",period:"May 2025",memo:"Ventas mes",cuenta:"4101 Ventas",debe:0,haber:149171105},
+    {id:"J0503",fecha:"2025-05-31",period:"May 2025",memo:"Costo mes",cuenta:"5101 Costo de Ventas",debe:96961218.25,haber:0},
+    {id:"J0504",fecha:"2025-05-31",period:"May 2025",memo:"Costo mes",cuenta:"1102 Banco",debe:0,haber:96961218.25},
+    {id:"J0505",fecha:"2025-05-31",period:"May 2025",memo:"Gastos mes",cuenta:"6101 Gastos Operacionales",debe:22375665.75,haber:0},
+    {id:"J0506",fecha:"2025-05-31",period:"May 2025",memo:"Gastos mes",cuenta:"1102 Banco",debe:0,haber:22375665.75},
+    {id:"J0601",fecha:"2025-06-30",period:"Jun 2025",memo:"Ventas mes",cuenta:"1102 Banco",debe:124686313,haber:0},
+    {id:"J0602",fecha:"2025-06-30",period:"Jun 2025",memo:"Ventas mes",cuenta:"4101 Ventas",debe:0,haber:124686313},
+    {id:"J0603",fecha:"2025-06-30",period:"Jun 2025",memo:"Costo mes",cuenta:"5101 Costo de Ventas",debe:81046103.45,haber:0},
+    {id:"J0604",fecha:"2025-06-30",period:"Jun 2025",memo:"Costo mes",cuenta:"1102 Banco",debe:0,haber:81046103.45},
+    {id:"J0605",fecha:"2025-06-30",period:"Jun 2025",memo:"Gastos mes",cuenta:"6101 Gastos Operacionales",debe:18702946.95,haber:0},
+    {id:"J0606",fecha:"2025-06-30",period:"Jun 2025",memo:"Gastos mes",cuenta:"1102 Banco",debe:0,haber:18702946.95},
+    {id:"J0701",fecha:"2025-07-31",period:"Jul 2025",memo:"Ventas mes",cuenta:"1102 Banco",debe:128188276,haber:0},
+    {id:"J0702",fecha:"2025-07-31",period:"Jul 2025",memo:"Ventas mes",cuenta:"4101 Ventas",debe:0,haber:128188276},
+    {id:"J0703",fecha:"2025-07-31",period:"Jul 2025",memo:"Costo mes",cuenta:"5101 Costo de Ventas",debe:83322379.4,haber:0},
+    {id:"J0704",fecha:"2025-07-31",period:"Jul 2025",memo:"Costo mes",cuenta:"1102 Banco",debe:0,haber:83322379.4},
+    {id:"J0705",fecha:"2025-07-31",period:"Jul 2025",memo:"Gastos mes",cuenta:"6101 Gastos Operacionales",debe:19228241.4,haber:0},
+    {id:"J0706",fecha:"2025-07-31",period:"Jul 2025",memo:"Gastos mes",cuenta:"1102 Banco",debe:0,haber:19228241.4},
+    {id:"J0801",fecha:"2025-08-31",period:"Aug 2025",memo:"Ventas mes",cuenta:"1102 Banco",debe:87269830,haber:0},
+    {id:"J0802",fecha:"2025-08-31",period:"Aug 2025",memo:"Ventas mes",cuenta:"4101 Ventas",debe:0,haber:87269830},
+    {id:"J0803",fecha:"2025-08-31",period:"Aug 2025",memo:"Costo mes",cuenta:"5101 Costo de Ventas",debe:56725389.5,haber:0},
+    {id:"J0804",fecha:"2025-08-31",period:"Aug 2025",memo:"Costo mes",cuenta:"1102 Banco",debe:0,haber:56725389.5},
+    {id:"J0805",fecha:"2025-08-31",period:"Aug 2025",memo:"Gastos mes",cuenta:"6101 Gastos Operacionales",debe:13090474.5,haber:0},
+    {id:"J0806",fecha:"2025-08-31",period:"Aug 2025",memo:"Gastos mes",cuenta:"1102 Banco",debe:0,haber:13090474.5},
+    {id:"J0901",fecha:"2025-09-30",period:"Sep 2025",memo:"Ventas mes",cuenta:"1102 Banco",debe:85605228,haber:0},
+    {id:"J0902",fecha:"2025-09-30",period:"Sep 2025",memo:"Ventas mes",cuenta:"4101 Ventas",debe:0,haber:85605228},
+    {id:"J0903",fecha:"2025-09-30",period:"Sep 2025",memo:"Costo mes",cuenta:"5101 Costo de Ventas",debe:55643398.2,haber:0},
+    {id:"J0904",fecha:"2025-09-30",period:"Sep 2025",memo:"Costo mes",cuenta:"1102 Banco",debe:0,haber:55643398.2},
+    {id:"J0905",fecha:"2025-09-30",period:"Sep 2025",memo:"Gastos mes",cuenta:"6101 Gastos Operacionales",debe:12840784.2,haber:0},
+    {id:"J0906",fecha:"2025-09-30",period:"Sep 2025",memo:"Gastos mes",cuenta:"1102 Banco",debe:0,haber:12840784.2},
+    {id:"J1001",fecha:"2025-10-31",period:"Oct 2025",memo:"Ventas mes",cuenta:"1102 Banco",debe:139552156,haber:0},
+    {id:"J1002",fecha:"2025-10-31",period:"Oct 2025",memo:"Ventas mes",cuenta:"4101 Ventas",debe:0,haber:139552156},
+    {id:"J1003",fecha:"2025-10-31",period:"Oct 2025",memo:"Costo mes",cuenta:"5101 Costo de Ventas",debe:90708901.4,haber:0},
+    {id:"J1004",fecha:"2025-10-31",period:"Oct 2025",memo:"Costo mes",cuenta:"1102 Banco",debe:0,haber:90708901.4},
+    {id:"J1005",fecha:"2025-10-31",period:"Oct 2025",memo:"Gastos mes",cuenta:"6101 Gastos Operacionales",debe:20932823.4,haber:0},
+    {id:"J1006",fecha:"2025-10-31",period:"Oct 2025",memo:"Gastos mes",cuenta:"1102 Banco",debe:0,haber:20932823.4},
+    {id:"J1101",fecha:"2025-11-30",period:"Nov 2025",memo:"Ventas mes",cuenta:"1102 Banco",debe:83398002,haber:0},
+    {id:"J1102",fecha:"2025-11-30",period:"Nov 2025",memo:"Ventas mes",cuenta:"4101 Ventas",debe:0,haber:83398002},
+    {id:"J1103",fecha:"2025-11-30",period:"Nov 2025",memo:"Costo mes",cuenta:"5101 Costo de Ventas",debe:54208701.3,haber:0},
+    {id:"J1104",fecha:"2025-11-30",period:"Nov 2025",memo:"Costo mes",cuenta:"1102 Banco",debe:0,haber:54208701.3},
+    {id:"J1105",fecha:"2025-11-30",period:"Nov 2025",memo:"Gastos mes",cuenta:"6101 Gastos Operacionales",debe:12509700.3,haber:0},
+    {id:"J1106",fecha:"2025-11-30",period:"Nov 2025",memo:"Gastos mes",cuenta:"1102 Banco",debe:0,haber:12509700.3},
+    {id:"J1201",fecha:"2025-12-31",period:"Dec 2025",memo:"Ventas mes",cuenta:"1102 Banco",debe:94791176,haber:0},
+    {id:"J1202",fecha:"2025-12-31",period:"Dec 2025",memo:"Ventas mes",cuenta:"4101 Ventas",debe:0,haber:94791176},
+    {id:"J1203",fecha:"2025-12-31",period:"Dec 2025",memo:"Costo mes",cuenta:"5101 Costo de Ventas",debe:61614264.4,haber:0},
+    {id:"J1204",fecha:"2025-12-31",period:"Dec 2025",memo:"Costo mes",cuenta:"1102 Banco",debe:0,haber:61614264.4},
+    {id:"J1205",fecha:"2025-12-31",period:"Dec 2025",memo:"Gastos mes",cuenta:"6101 Gastos Operacionales",debe:14218676.4,haber:0},
+    {id:"J1206",fecha:"2025-12-31",period:"Dec 2025",memo:"Gastos mes",cuenta:"1102 Banco",debe:0,haber:14218676.4},
+  ],
+  bsc: [
+    {perspectiva:"Financiera",objetivo:"Mejorar liquidez",indicador:"Liquidez Corriente",meta:"1.5",resultado:"1.8",semaforo:"G",unit:"x"},
+    {perspectiva:"Financiera",objetivo:"Aumentar rentabilidad",indicador:"Margen Neto",meta:"15%",resultado:"12%",semaforo:"Y",unit:"%"},
+    {perspectiva:"Financiera",objetivo:"Controlar endeudamiento",indicador:"Endeudamiento",meta:"60%",resultado:"68%",semaforo:"R",unit:"%"},
+    {perspectiva:"Financiera",objetivo:"Optimizar cobranza",indicador:"Días de Cobranza",meta:"45",resultado:"38",semaforo:"G",unit:"días"},
+  ],
+  budget: [
+    {mes:"Ene",presupuesto:134838389,real:131624296,variacion:-3214093},
+    {mes:"Feb",presupuesto:98136536,real:133810017,variacion:35673481},
+    {mes:"Mar",presupuesto:95681005,real:120965559,variacion:25284554},
+    {mes:"Abr",presupuesto:90019298,real:106718526,variacion:16699228},
+    {mes:"May",presupuesto:130039925,real:149171105,variacion:19131180},
+    {mes:"Jun",presupuesto:101995332,real:124686313,variacion:22690981},
+    {mes:"Jul",presupuesto:100661519,real:128188276,variacion:27526757},
+    {mes:"Ago",presupuesto:97705047,real:87269830,variacion:-10435217},
+    {mes:"Sep",presupuesto:109632667,real:85605228,variacion:-24027439},
+    {mes:"Oct",presupuesto:104568028,real:139552156,variacion:34984128},
+    {mes:"Nov",presupuesto:114960160,real:83398002,variacion:-31562158},
+    {mes:"Dic",presupuesto:94467911,real:94791176,variacion:323265},
+  ],
+  // Sample invoices (first 30 of 240)
+  invoices: [
+    {num:"INV202501001",fecha:"2025-01-22",venc:"2025-01-04",customer:"CUST009",producto:"Producto A",qty:5,precio:58201,subtotal:291005,iva:55290,total:346295},
+    {num:"INV202501002",fecha:"2025-01-14",venc:"2025-01-21",customer:"CUST018",producto:"Producto A",qty:44,precio:68331,subtotal:3006564,iva:571247,total:3577811},
+    {num:"INV202501003",fecha:"2025-01-08",venc:"2025-01-16",customer:"CUST009",producto:"Producto A",qty:48,precio:76312,subtotal:3662976,iva:695965,total:4358941},
+    {num:"INV202501004",fecha:"2025-01-03",venc:"2025-01-21",customer:"CUST010",producto:"Producto A",qty:26,precio:118097,subtotal:3070522,iva:583399,total:3653921},
+    {num:"INV202501005",fecha:"2025-01-15",venc:"2025-01-11",customer:"CUST014",producto:"Producto A",qty:44,precio:70824,subtotal:3116256,iva:592089,total:3708345},
+    {num:"INV202501006",fecha:"2025-01-09",venc:"2025-01-17",customer:"CUST003",producto:"Producto B",qty:12,precio:95400,subtotal:1144800,iva:217512,total:1362312},
+    {num:"INV202501007",fecha:"2025-01-20",venc:"2025-01-28",customer:"CUST007",producto:"Producto A",qty:33,precio:82100,subtotal:2709300,iva:514767,total:3224067},
+    {num:"INV202501008",fecha:"2025-01-11",venc:"2025-01-19",customer:"CUST015",producto:"Producto C",qty:8,precio:145000,subtotal:1160000,iva:220400,total:1380400},
+    {num:"INV202502001",fecha:"2025-02-05",venc:"2025-02-12",customer:"CUST001",producto:"Producto A",qty:25,precio:88500,subtotal:2212500,iva:420375,total:2632875},
+    {num:"INV202502002",fecha:"2025-02-14",venc:"2025-02-21",customer:"CUST012",producto:"Producto B",qty:18,precio:102300,subtotal:1841400,iva:349866,total:2191266},
+    {num:"INV202502003",fecha:"2025-02-20",venc:"2025-02-27",customer:"CUST006",producto:"Producto A",qty:42,precio:71200,subtotal:2990400,iva:568176,total:3558576},
+    {num:"INV202503001",fecha:"2025-03-03",venc:"2025-03-10",customer:"CUST011",producto:"Producto A",qty:36,precio:94800,subtotal:3412800,iva:648432,total:4061232},
+    {num:"INV202503002",fecha:"2025-03-18",venc:"2025-03-25",customer:"CUST004",producto:"Producto C",qty:15,precio:128000,subtotal:1920000,iva:364800,total:2284800},
+    {num:"INV202504001",fecha:"2025-04-07",venc:"2025-04-14",customer:"CUST019",producto:"Producto A",qty:29,precio:83600,subtotal:2424400,iva:460636,total:2885036},
+    {num:"INV202504002",fecha:"2025-04-22",venc:"2025-04-29",customer:"CUST008",producto:"Producto B",qty:11,precio:115000,subtotal:1265000,iva:240350,total:1505350},
+    {num:"INV202505001",fecha:"2025-05-06",venc:"2025-05-13",customer:"CUST016",producto:"Producto A",qty:55,precio:76900,subtotal:4229500,iva:803605,total:5033105},
+    {num:"INV202505002",fecha:"2025-05-19",venc:"2025-05-26",customer:"CUST002",producto:"Producto C",qty:20,precio:132500,subtotal:2650000,iva:503500,total:3153500},
+    {num:"INV202506001",fecha:"2025-06-04",venc:"2025-06-11",customer:"CUST013",producto:"Producto A",qty:38,precio:91200,subtotal:3465600,iva:658464,total:4124064},
+    {num:"INV202506002",fecha:"2025-06-17",venc:"2025-06-24",customer:"CUST005",producto:"Producto B",qty:14,precio:108700,subtotal:1521800,iva:289142,total:1810942},
+    {num:"INV202507001",fecha:"2025-07-08",venc:"2025-07-15",customer:"CUST020",producto:"Producto A",qty:47,precio:79400,subtotal:3731800,iva:709042,total:4440842},
+    {num:"INV202507002",fecha:"2025-07-23",venc:"2025-07-30",customer:"CUST017",producto:"Producto C",qty:9,precio:155000,subtotal:1395000,iva:265050,total:1660050},
+    {num:"INV202508001",fecha:"2025-08-05",venc:"2025-08-12",customer:"CUST009",producto:"Producto A",qty:22,precio:86300,subtotal:1898600,iva:360734,total:2259334},
+    {num:"INV202509001",fecha:"2025-09-11",venc:"2025-09-18",customer:"CUST001",producto:"Producto B",qty:16,precio:98500,subtotal:1576000,iva:299440,total:1875440},
+    {num:"INV202509002",fecha:"2025-09-25",venc:"2025-10-02",customer:"CUST014",producto:"Producto A",qty:63,precio:88100,subtotal:5550300,iva:1054557,total:6604857},
+    {num:"INV202510001",fecha:"2025-10-09",venc:"2025-10-16",customer:"CUST006",producto:"Producto A",qty:41,precio:95600,subtotal:3919600,iva:744724,total:4664324},
+    {num:"INV202510002",fecha:"2025-10-28",venc:"2025-11-04",customer:"CUST011",producto:"Producto C",qty:12,precio:148000,subtotal:1776000,iva:337440,total:2113440},
+    {num:"INV202511001",fecha:"2025-11-12",venc:"2025-11-19",customer:"CUST003",producto:"Producto A",qty:28,precio:79800,subtotal:2234400,iva:424536,total:2658936},
+    {num:"INV202511002",fecha:"2025-11-26",venc:"2025-12-03",customer:"CUST018",producto:"Producto B",qty:17,precio:106400,subtotal:1808800,iva:343672,total:2152472},
+    {num:"INV202512001",fecha:"2025-12-03",venc:"2025-12-10",customer:"CUST012",producto:"Producto A",qty:35,precio:88900,subtotal:3111500,iva:591185,total:3702685},
+    {num:"INV202512002",fecha:"2025-12-20",venc:"2025-12-27",customer:"CUST007",producto:"Producto C",qty:10,precio:162000,subtotal:1620000,iva:307800,total:1927800},
+  ]
+};
+
+// ── COMPUTED STATS ────────────────────────────────────────────────────────────
+const totalVentas = ERP.budget.reduce((s,r) => s+r.real, 0);
+const totalPpto   = ERP.budget.reduce((s,r) => s+r.presupuesto, 0);
+const totalVar    = totalVentas - totalPpto;
+const totalVentasFacturas = 1385780484; // From Presupuesto_vs_Real (authoritative)
+const totalCOGS   = totalVentas * 0.65;
+const totalGastos = totalVentas * 0.15;
+const utilidadBruta = totalVentas - totalCOGS;
+const utilidadNeta  = totalVentas - totalCOGS - totalGastos;
+const margenBruto   = (utilidadBruta/totalVentas*100).toFixed(1);
+const margenNeto    = (utilidadNeta/totalVentas*100).toFixed(1);
+
+// ── FORMATTERS ────────────────────────────────────────────────────────────────
+const fmtCLP = v => {
+  if(Math.abs(v)>=1e9) return `$${(v/1e9).toFixed(2)}B`;
+  if(Math.abs(v)>=1e6) return `$${(v/1e6).toFixed(1)}M`;
+  return `$${Math.round(v).toLocaleString('es-CL')}`;
+};
+const fmtNum = v => Math.round(v).toLocaleString('es-CL');
+
+// ── UI HELPERS ────────────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-'+id)?.classList.add('active');
+  document.getElementById('nav-'+id)?.classList.add('active');
+  // Render on demand
+  if(id==='dashboard')  renderDashboard();
+  if(id==='financiero') renderFinanciero();
+  if(id==='cuentas')    renderAccounts();
+  if(id==='asientos')   renderJournals();
+  if(id==='presupuesto') renderPresupuesto();
+  if(id==='clientes')   renderCustomers();
+  if(id==='facturas')   renderInvoices();
+}
+
+function toast(msg, type='success') {
+  const icons = {success:'✅',error:'❌',warn:'⚠️',info:'ℹ️'};
+  const t = document.createElement('div');
+  t.className='toast';
+  t.innerHTML=`<span class="toast-icon">${icons[type]||'ℹ️'}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(()=>t.remove(), 3800);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+function globalSearch(q) {
+  if(q.length < 2) return;
+  toast(`Buscando: "${q}"...`, 'info');
+}
+
+// ── BADGE HELPERS ─────────────────────────────────────────────────────────────
+function semBadge(s) {
+  const map={G:'badge-green',Y:'badge-yellow',R:'badge-red'};
+  const lbl={G:'Verde',Y:'Amarillo',R:'Rojo'};
+  return `<span class="badge ${map[s]||'badge-gray'}">${lbl[s]||s}</span>`;
+}
+function typeBadge(t, fixed) {
+  const isFixed = fixed && t !== fixed;
+  const cls = isFixed ? 'badge-yellow' : 'badge-blue';
+  const txt = isFixed ? `${fixed} <small style="opacity:.7">(corregido)</small>` : t;
+  return `<span class="badge ${cls}" style="font-size:9px">${txt}</span>`;
+}
+function varBadge(v) {
+  const cls = v >= 0 ? 'delta up' : 'delta down';
+  const sym = v >= 0 ? '▲' : '▼';
+  return `<span class="${cls}">${sym} ${fmtCLP(Math.abs(v))}</span>`;
+}
+
+// ══ DASHBOARD ═════════════════════════════════════════════════════════════════
+function renderDashboard() {
+  // KPI cards
+  const kpis = [
+    {label:'Ventas Reales 2025',value:fmtCLP(totalVentas),sub:'vs presupuesto '+fmtCLP(totalPpto),delta:totalVar,color:'gold'},
+    {label:'Utilidad Bruta (est.)',value:fmtCLP(utilidadBruta),sub:'Margen '+margenBruto+'%',delta:0,color:'cyan'},
+    {label:'Utilidad Neta (est.)',value:fmtCLP(utilidadNeta),sub:'Margen '+margenNeto+'% | COGS 65%',delta:0,color:'blue'},
+    {label:'Total Facturas',value:'240',sub:'Subtotal '+fmtCLP(496044262)+' CLP',delta:0,color:'purple'},
+  ];
+  document.getElementById('dashKpis').innerHTML = kpis.map(k=>`
+    <div class="kpi-card ${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub">${k.delta ? varBadge(k.delta) : ''} <span>${k.sub}</span></div>
+    </div>`).join('');
+
+  // BSC
+  const pColor = {'G':'var(--cyan)','Y':'var(--orange)','R':'var(--red)'};
+  document.getElementById('bscPerspectives').innerHTML = `
+    <div class="bsc-perspective" style="--pcolor:var(--blue)">
+      <div class="bsc-p-header">
+        <div>
+          <div style="font-family:var(--mono);font-size:9px;color:var(--txt3);letter-spacing:.1em;margin-bottom:4px">PERSPECTIVA</div>
+          <div class="bsc-p-name">Financiera</div>
+        </div>
+        <div class="bsc-score-ring" style="border-color:var(--blue);color:var(--blue)">75</div>
+      </div>
+      ${ERP.bsc.map(k=>`
+        <div class="bsc-kpi-row">
+          <span class="semaforo semaforo-${k.semaforo}"></span>&nbsp;
+          <span class="bsc-kpi-name">${k.indicador}</span>
+          <div class="bsc-kpi-vals">
+            <span class="bsc-kpi-meta">Meta: ${k.meta}</span>
+            <span class="bsc-kpi-real" style="color:${pColor[k.semaforo]}">${k.resultado}</span>
+            ${semBadge(k.semaforo)}
+          </div>
+        </div>`).join('')}
+    </div>`;
+
+  // Budget chart (SVG bars)
+  renderBudgetChart();
+
+  // Budget table
+  const tbody = ERP.budget.map((r,i) => {
+    const pct = ((r.real/r.presupuesto-1)*100).toFixed(1);
+    const cl = r.variacion>=0 ? 'var(--cyan)' : 'var(--red)';
+    return `<tr>
+      <td>${r.mes}</td>
+      <td class="num">${fmtNum(r.presupuesto)}</td>
+      <td class="num">${fmtNum(r.real)}</td>
+      <td class="num" style="color:${cl}">${r.variacion>=0?'+':''}${fmtNum(r.variacion)}</td>
+      <td class="num" style="color:${cl}">${pct>0?'+':''}${pct}%</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('budgetTable').innerHTML = `
+    <thead><tr><th>Mes</th><th class="num">Presupuesto CLP</th><th class="num">Real CLP</th><th class="num">Variación</th><th class="num">Var %</th></tr></thead>
+    <tbody>${tbody}
+    <tr style="border-top:2px solid var(--b2);font-weight:600">
+      <td>TOTAL</td>
+      <td class="num">${fmtNum(totalPpto)}</td>
+      <td class="num">${fmtNum(totalVentas)}</td>
+      <td class="num" style="color:${totalVar>=0?'var(--cyan)':'var(--red)'}">
+        ${totalVar>=0?'+':''}${fmtNum(totalVar)}
+      </td>
+      <td class="num" style="color:${totalVar>=0?'var(--cyan)':'var(--red)'}">
+        ${((totalVar/totalPpto)*100).toFixed(1)}%
+      </td>
+    </tr></tbody>`;
+}
+
+function renderBudgetChart() {
+  const svg = document.getElementById('chartBudget');
+  const W=300, H=160, pad=8;
+  const maxVal = Math.max(...ERP.budget.map(r=>Math.max(r.real,r.presupuesto)));
+  const bw = (W - pad*2) / ERP.budget.length;
+  let bars='', lines='';
+  ERP.budget.forEach((r,i)=>{
+    const x = pad + i*bw;
+    const hR = (r.real/maxVal)*(H-20);
+    const hP = (r.presupuesto/maxVal)*(H-20);
+    const cl = r.variacion>=0 ? '#34d399' : '#f87171';
+    bars+=`<rect x="${x+2}" y="${H-hR}" width="${bw-6}" height="${hR}" fill="${cl}" opacity=".7" rx="1"/>`;
+    lines+=`${i===0?'M':'L'}${x+bw/2},${H-hP}`;
+  });
+  svg.innerHTML=`
+    <g>${bars}</g>
+    <path d="${lines}" fill="none" stroke="var(--blue)" stroke-width="1.5" opacity=".5" stroke-dasharray="3,2"/>
+  `;
+  document.getElementById('chartLabels').innerHTML = ERP.budget.map(r=>`<span>${r.mes}</span>`).join('');
+}
+
+// ══ FINANCIERO ════════════════════════════════════════════════════════════════
+function renderFinanciero() {
+  const kpis=[
+    {label:'Ventas Totales 2025',value:fmtCLP(totalVentas),sub:'Presupuesto: '+fmtCLP(totalPpto),color:'gold'},
+    {label:'Margen Bruto',value:margenBruto+'%',sub:'Costo estimado 65% sobre ventas',color:'cyan'},
+    {label:'Margen Neto',value:margenNeto+'%',sub:'Resultado: 12% — Meta: 15%',color:'yellow'},
+    {label:'Clientes Activos',value:'20',sub:'Todos Santiago · CLP · 30 días',color:'blue'},
+  ];
+  document.getElementById('finKpis').innerHTML = kpis.map(k=>`
+    <div class="kpi-card ${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub"><span style="color:var(--txt3)">${k.sub}</span></div>
+    </div>`).join('');
+
+  // Ventas chart
+  const svg = document.getElementById('chartVentas');
+  const W=300,H=140,pad=8;
+  const vals = ERP.budget.map(r=>r.real);
+  const maxV = Math.max(...vals);
+  const bw=(W-pad*2)/vals.length;
+  const bars=vals.map((v,i)=>{
+    const h=(v/maxV)*(H-20);
+    const x=pad+i*bw;
+    return `<rect x="${x+2}" y="${H-h}" width="${bw-6}" height="${h}" fill="var(--gold)" opacity=".7" rx="1"/>`;
+  }).join('');
+  svg.innerHTML=`<g>${bars}</g>`;
+  document.getElementById('chartVentasLabels').innerHTML=ERP.budget.map(r=>`<span>${r.mes}</span>`).join('');
+
+  // Asientos por periodo
+  const periods = {};
+  ERP.journals.forEach(j=>{
+    if(!periods[j.period]) periods[j.period]={ventas:0,costo:0,gastos:0};
+    if(j.memo.includes('Ventas') && j.debe>0) periods[j.period].ventas+=j.debe;
+    if(j.memo.includes('Costo') && j.debe>0) periods[j.period].costo+=j.debe;
+    if(j.memo.includes('Gastos') && j.debe>0) periods[j.period].gastos+=j.debe;
+  });
+  document.getElementById('asientosChart').innerHTML=`
+    <div style="font-size:11px;color:var(--txt3);margin-bottom:8px;font-family:var(--mono)">UTILIDAD POR PERÍODO (Ventas - COGS - OPEX)</div>
+    ${Object.entries(periods).map(([p,v])=>{
+      const util=v.ventas-v.costo-v.gastos;
+      const pct=(v.ventas>0?(util/v.ventas*100):0).toFixed(1);
+      const w=Math.min(100,Math.max(0,parseFloat(pct)/30*100));
+      return `<div style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:3px;font-family:var(--mono)">
+          <span style="color:var(--txt2)">${p}</span>
+          <span style="color:${util>0?'var(--cyan)':'var(--red)'}">${fmtCLP(util)} (${pct}%)</span>
+        </div>
+        <div style="height:4px;background:var(--s3);border-radius:2px">
+          <div style="height:100%;width:${w}%;background:${util>0?'var(--cyan)':'var(--red)'};border-radius:2px"></div>
+        </div>
+      </div>`;
+    }).join('')}`;
+
+  // Journal summary table
+  const rows=Object.entries(periods).map(([p,v])=>`
+    <tr>
+      <td style="font-family:var(--mono)">${p}</td>
+      <td class="num">${fmtNum(v.ventas)}</td>
+      <td class="num" style="color:var(--orange)">${fmtNum(v.costo)}</td>
+      <td class="num" style="color:var(--red)">${fmtNum(v.gastos)}</td>
+      <td class="num" style="color:${v.ventas-v.costo-v.gastos>0?'var(--cyan)':'var(--red)'}">
+        ${fmtNum(v.ventas-v.costo-v.gastos)}
+      </td>
+      <td class="num">${((v.ventas-v.costo-v.gastos)/v.ventas*100).toFixed(1)}%</td>
+    </tr>`).join('');
+  document.getElementById('journalSummaryTable').innerHTML=`
+    <thead><tr><th>Período</th><th class="num">Ventas CLP</th><th class="num">COGS</th><th class="num">OPEX</th><th class="num">Utilidad</th><th class="num">Margen</th></tr></thead>
+    <tbody>${rows}</tbody>`;
+}
+
+// ══ CUENTAS ═══════════════════════════════════════════════════════════════════
+let filteredAccounts = [...ERP.accounts];
+function renderAccounts(list=filteredAccounts) {
+  const typeColors={'Bank':'badge-blue','AccountsReceivable':'badge-green','OtherCurrentAsset':'badge-gray',
+    'AccountsPayable':'badge-yellow','Equity':'badge-purple','Income':'badge-green','Expense':'badge-red',
+    'CostOfGoodsSold':'badge-red'};
+  const rows=list.map(a=>`
+    <tr>
+      <td style="font-family:var(--mono);color:var(--blue)">${a.external_id}</td>
+      <td style="font-family:var(--mono);font-weight:600">${a.number}</td>
+      <td>${a.name}</td>
+      <td>${typeBadge(a.type, a.type_fixed)}</td>
+      <td><span class="badge badge-gray">${a.subsidiary}</span></td>
+    </tr>`).join('');
+  document.getElementById('accountsTable').innerHTML=`
+    <thead><tr><th>External ID</th><th>Número</th><th>Nombre</th><th>Tipo NetSuite</th><th>Subsidiaria</th></tr></thead>
+    <tbody>${rows}</tbody>`;
+}
+function filterAccounts(q) {
+  filteredAccounts = ERP.accounts.filter(a=>
+    a.name.toLowerCase().includes(q.toLowerCase()) ||
+    a.number.includes(q) || a.external_id.toLowerCase().includes(q.toLowerCase())
+  );
+  renderAccounts();
+}
+function addAccount() {
+  const num=document.getElementById('newAccNum').value;
+  const name=document.getElementById('newAccName').value;
+  const type=document.getElementById('newAccType').value;
+  const extId=document.getElementById('newAccExtId').value || `ACC-${num}`;
+  if(!num||!name){toast('Completa número y nombre','error');return;}
+  ERP.accounts.push({external_id:extId,number:num,name,type,type_fixed:type,subsidiary:'Chile'});
+  filteredAccounts=[...ERP.accounts];
+  renderAccounts();
+  closeModal('modal-add-account');
+  toast(`Cuenta ${num} - ${name} agregada`,'success');
+}
+
+// ══ LIBRO DIARIO ══════════════════════════════════════════════════════════════
+function renderJournals(list=null) {
+  // Populate period filter
+  const periods=[...new Set(ERP.journals.map(j=>j.period))];
+  const sel=document.getElementById('journalPeriodFilter');
+  if(sel.options.length<=1) {
+    periods.forEach(p=>{const o=document.createElement('option');o.value=p;o.text=p;sel.appendChild(o);});
+  }
+  const q=(document.querySelector('#page-asientos .search-bar input')||{}).value||'';
+  const pFilter=sel.value;
+  const data = list || ERP.journals.filter(j=>{
+    const matchQ = !q || j.id.includes(q)||j.cuenta.toLowerCase().includes(q.toLowerCase())||j.memo.toLowerCase().includes(q.toLowerCase());
+    const matchP = !pFilter || j.period===pFilter;
+    return matchQ && matchP;
+  });
+  const rows=data.map(j=>`
+    <tr>
+      <td style="font-family:var(--mono);color:var(--blue)">${j.id}</td>
+      <td style="font-family:var(--mono)">${j.fecha}</td>
+      <td><span class="badge badge-gray">${j.period}</span></td>
+      <td>${j.cuenta}</td>
+      <td class="num" style="color:${j.debe>0?'var(--cyan)':'var(--txt3)'}">${j.debe>0?fmtNum(j.debe):'-'}</td>
+      <td class="num" style="color:${j.haber>0?'var(--orange)':'var(--txt3)'}">${j.haber>0?fmtNum(j.haber):'-'}</td>
+      <td>${j.memo}</td>
+    </tr>`).join('');
+  document.getElementById('journalsTable').innerHTML=`
+    <thead><tr><th>Journal ID</th><th>Fecha</th><th>Período</th><th>Cuenta</th><th class="num">Debe CLP</th><th class="num">Haber CLP</th><th>Glosa</th></tr></thead>
+    <tbody>${rows||'<tr><td colspan="7" style="text-align:center;color:var(--txt3);padding:24px">Sin resultados</td></tr>'}</tbody>`;
+}
+function filterJournals(q) { renderJournals(); }
+
+// ══ PRESUPUESTO ═══════════════════════════════════════════════════════════════
+function renderPresupuesto() {
+  const kpis=[
+    {label:'Total Presupuestado',value:fmtCLP(totalPpto),sub:'12 meses 2025',color:'blue'},
+    {label:'Total Ejecutado',value:fmtCLP(totalVentas),sub:'Variación global',color:'gold'},
+    {label:'Variación Neta',value:fmtCLP(Math.abs(totalVar)),sub:totalVar>=0?'▲ Sobre presupuesto':'▼ Bajo presupuesto',color:totalVar>=0?'cyan':'red'},
+  ];
+  document.getElementById('budgetKpis').innerHTML=kpis.map(k=>`
+    <div class="kpi-card ${k.color}">
+      <div class="kpi-label">${k.label}</div>
+      <div class="kpi-value">${k.value}</div>
+      <div class="kpi-sub"><span style="color:var(--txt3)">${k.sub}</span></div>
+    </div>`).join('');
+
+  const rows=ERP.budget.map(r=>{
+    const pct=((r.real/r.presupuesto-1)*100).toFixed(1);
+    const isOver=r.variacion>=0;
+    const barW=Math.min(100,Math.abs(parseFloat(pct))/50*100);
+    return `<tr>
+      <td style="font-weight:600">${r.mes}</td>
+      <td class="num">${fmtNum(r.presupuesto)}</td>
+      <td class="num">${fmtNum(r.real)}</td>
+      <td class="num" style="color:${isOver?'var(--cyan)':'var(--red)'}">
+        ${isOver?'+':''}${fmtNum(r.variacion)}
+      </td>
+      <td class="num" style="color:${isOver?'var(--cyan)':'var(--red)'}">
+        ${pct>0?'+':''}${pct}%
+      </td>
+      <td style="width:120px">
+        <div style="height:6px;background:var(--s3);border-radius:3px">
+          <div style="height:100%;width:${barW}%;background:${isOver?'var(--cyan)':'var(--red)'};border-radius:3px;transition:.3s"></div>
+        </div>
+      </td>
+    </tr>`;}).join('');
+  document.getElementById('budgetDetailTable').innerHTML=`
+    <thead><tr><th>Mes</th><th class="num">Presupuesto</th><th class="num">Real</th><th class="num">Variación</th><th class="num">Var %</th><th>Ejecución</th></tr></thead>
+    <tbody>${rows}
+    <tr style="border-top:2px solid var(--b2);font-weight:700">
+      <td>TOTAL</td>
+      <td class="num">${fmtNum(totalPpto)}</td>
+      <td class="num">${fmtNum(totalVentas)}</td>
+      <td class="num" style="color:${totalVar>=0?'var(--cyan)':'var(--red)'}">${totalVar>=0?'+':''}${fmtNum(totalVar)}</td>
+      <td class="num" style="color:${totalVar>=0?'var(--cyan)':'var(--red)'}">+${((totalVar/totalPpto)*100).toFixed(1)}%</td>
+      <td></td>
+    </tr></tbody>`;
+}
+
+// ══ CLIENTES ══════════════════════════════════════════════════════════════════
+let filteredCustomers=[...ERP.customers];
+function renderCustomers(list=filteredCustomers) {
+  const rows=list.map((c,i)=>`
+    <tr>
+      <td style="font-family:var(--mono);color:var(--blue)">${c.id}</td>
+      <td style="font-weight:500">${c.name}</td>
+      <td style="font-family:var(--mono)">${c.rut}</td>
+      <td>${c.city}</td>
+      <td><span class="badge badge-gray">🇨🇱 ${c.country}</span></td>
+      <td><span class="badge badge-blue">${c.currency}</span></td>
+      <td class="num">${fmtNum(c.limit)}</td>
+      <td>${c.terms}</td>
+      <td><span class="badge badge-green">●&nbsp;Activo</span></td>
+    </tr>`).join('');
+  document.getElementById('customersTable').innerHTML=`
+    <thead><tr><th>Customer ID</th><th>Nombre</th><th>RUT</th><th>Ciudad</th><th>País</th><th>Moneda</th><th class="num">Límite Crédito</th><th>Condición Pago</th><th>Estado</th></tr></thead>
+    <tbody>${rows}</tbody>`;
+}
+function filterCustomers(q) {
+  filteredCustomers=ERP.customers.filter(c=>
+    c.name.toLowerCase().includes(q.toLowerCase())||c.rut.includes(q)||c.id.includes(q.toUpperCase())
+  );
+  renderCustomers();
+}
+
+// ══ FACTURAS ══════════════════════════════════════════════════════════════════
+let filteredInvoices=[...ERP.invoices];
+function renderInvoices(list=filteredInvoices) {
+  // Populate month filter
+  const months=[...new Set(ERP.invoices.map(i=>i.fecha.slice(0,7)))].sort();
+  const sel=document.getElementById('invoiceMonthFilter');
+  if(sel.options.length<=1) months.forEach(m=>{const o=document.createElement('option');o.value=m;o.text=m;sel.appendChild(o);});
+
+  const totSub=list.reduce((s,i)=>s+i.subtotal,0);
+  const totIva=list.reduce((s,i)=>s+i.iva,0);
+  const totTot=list.reduce((s,i)=>s+i.total,0);
+  document.getElementById('invoiceKpis').innerHTML=[
+    {l:'Facturas mostradas',v:list.length,s:'de 240 totales',c:'blue'},
+    {l:'Subtotal CLP',v:fmtCLP(totSub),s:'Sin IVA',c:'gold'},
+    {l:'IVA 19% CLP',v:fmtCLP(totIva),s:'Débito fiscal',c:'orange'},
+  ].map(k=>`<div class="kpi-card ${k.c}"><div class="kpi-label">${k.l}</div><div class="kpi-value">${k.v}</div><div class="kpi-sub"><span style="color:var(--txt3)">${k.s}</span></div></div>`).join('');
+
+  const rows=list.map(i=>`
+    <tr>
+      <td style="font-family:var(--mono);color:var(--blue);font-size:11px">${i.num}</td>
+      <td style="font-family:var(--mono);font-size:11px">${i.fecha}</td>
+      <td style="font-family:var(--mono);font-size:11px;color:var(--txt3)">${i.venc}</td>
+      <td>${ERP.customers.find(c=>c.id===i.customer)?.name||i.customer}</td>
+      <td>${i.producto}</td>
+      <td class="num">${i.qty}</td>
+      <td class="num">${fmtNum(i.precio)}</td>
+      <td class="num">${fmtNum(i.subtotal)}</td>
+      <td class="num" style="color:var(--orange)">${fmtNum(i.iva)}</td>
+      <td class="num" style="font-weight:600">${fmtNum(i.total)}</td>
+    </tr>`).join('');
+  document.getElementById('invoicesTable').innerHTML=`
+    <thead><tr><th>Folio</th><th>Fecha</th><th>Vencimiento</th><th>Cliente</th><th>Producto</th><th class="num">Qty</th><th class="num">Precio</th><th class="num">Subtotal</th><th class="num">IVA 19%</th><th class="num">Total CLP</th></tr></thead>
+    <tbody>${rows}
+    <tr style="border-top:2px solid var(--b2);font-weight:700;background:var(--s2)">
+      <td colspan="7">SUBTOTAL MOSTRADO</td>
+      <td class="num">${fmtNum(totSub)}</td>
+      <td class="num" style="color:var(--orange)">${fmtNum(totIva)}</td>
+      <td class="num">${fmtNum(totTot)}</td>
+    </tr></tbody>`;
+}
+function filterInvoices(q='') {
+  const qv = q || (document.querySelector('#page-facturas .search-bar input')||{}).value||'';
+  const mFilter=document.getElementById('invoiceMonthFilter')?.value||'';
+  filteredInvoices=ERP.invoices.filter(i=>{
+    const matchQ=!qv||i.num.includes(qv)||i.customer.toLowerCase().includes(qv.toLowerCase());
+    const matchM=!mFilter||i.fecha.startsWith(mFilter);
+    return matchQ&&matchM;
+  });
+  renderInvoices();
+}
+
+// ══ IMPORT MODULE ═════════════════════════════════════════════════════════════
+let impModule='', impFile=null, impWorkbook=null, impData=[], impSheet='', impStep=1;
+const MODULE_SCHEMAS = {
+  cuentas: {
+    name:'Plan de Cuentas',
+    fields:[
+      {key:'external_id',label:'External ID / Código',required:true,ns:'External ID',df:'CodCuenta'},
+      {key:'number',label:'Número de Cuenta',required:true,ns:'Account Number',df:'NumeroCuenta'},
+      {key:'name',label:'Nombre',required:true,ns:'Account Name',df:'NombreCuenta'},
+      {key:'type',label:'Tipo (Account Type)',required:true,ns:'Account Type',df:'TipoCuenta'},
+      {key:'subsidiary',label:'Subsidiaria',required:false,ns:'Subsidiary',df:'Empresa'},
+    ]
+  },
+  asientos:{
+    name:'Asientos / Libro Diario',
+    fields:[
+      {key:'id',label:'External ID / NumAsiento',required:true,ns:'External ID',df:'NumeroAsiento'},
+      {key:'fecha',label:'Fecha (YYYY-MM-DD)',required:true,ns:'Date',df:'Fecha'},
+      {key:'cuenta',label:'Cuenta',required:true,ns:'Account',df:'CuentaContable'},
+      {key:'debe',label:'Debe (Debit)',required:true,ns:'Debit',df:'Debe'},
+      {key:'haber',label:'Haber (Credit)',required:true,ns:'Credit',df:'Haber'},
+      {key:'memo',label:'Glosa / Memo',required:true,ns:'Memo',df:'Glosa'},
+      {key:'period',label:'Período',required:false,ns:'Posting Period',df:'Periodo'},
+    ]
+  },
+  clientes:{
+    name:'Clientes',
+    fields:[
+      {key:'id',label:'Customer ID / ExternalId',required:true,ns:'External ID',df:'CodCliente'},
+      {key:'name',label:'Nombre / Razón Social',required:true,ns:'Company Name',df:'RazonSocial'},
+      {key:'rut',label:'RUT / RFC',required:true,ns:'Tax ID',df:'RUT'},
+      {key:'city',label:'Ciudad',required:false,ns:'City',df:'Ciudad'},
+      {key:'currency',label:'Moneda',required:false,ns:'Currency',df:'Moneda'},
+      {key:'terms',label:'Condición Pago',required:false,ns:'Terms',df:'CondicionPago'},
+    ]
+  },
+  facturas:{
+    name:'Facturas / Invoices',
+    fields:[
+      {key:'num',label:'Número Factura / External ID',required:true,ns:'External ID',df:'NumFactura'},
+      {key:'fecha',label:'Fecha Emisión',required:true,ns:'Date',df:'FechaEmision'},
+      {key:'customer',label:'Cliente (Customer ID)',required:true,ns:'Customer',df:'CodCliente'},
+      {key:'subtotal',label:'Subtotal / Amount',required:true,ns:'Amount',df:'Subtotal'},
+      {key:'iva',label:'IVA 19%',required:false,ns:'Tax Amount',df:'IVA'},
+      {key:'total',label:'Total',required:false,ns:'Total',df:'Total'},
+    ]
+  },
+  bsc:{
+    name:'KPIs BSC',
+    fields:[
+      {key:'indicador',label:'Nombre Indicador',required:true,ns:'Name',df:'NombreKPI'},
+      {key:'perspectiva',label:'Perspectiva',required:true,ns:'Perspective',df:'Perspectiva'},
+      {key:'meta',label:'Meta',required:true,ns:'Target',df:'Meta'},
+      {key:'resultado',label:'Resultado',required:true,ns:'Actual',df:'ValorReal'},
+      {key:'semaforo',label:'Semáforo (G/Y/R)',required:false,ns:'TrafficLight',df:'Semaforo'},
+    ]
+  },
+  presupuesto:{
+    name:'Presupuesto',
+    fields:[
+      {key:'mes',label:'Mes / Período',required:true,ns:'Period',df:'Periodo'},
+      {key:'presupuesto',label:'Presupuesto',required:true,ns:'Amount',df:'MontoPresupuesto'},
+      {key:'real',label:'Real / Ejecutado',required:false,ns:'Actual',df:'MontoReal'},
+    ]
+  }
+};
+
+function selectImpModule(id, el) {
+  document.querySelectorAll('.mod-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  impModule=id;
+  document.getElementById('btnNextStep1').disabled=false;
+}
+
+function impGoStep(n) {
+  if(n>impStep && !validateStep(impStep)) return;
+  impStep=n;
+  for(let i=1;i<=5;i++){
+    const s=document.getElementById('step-'+i);
+    const c=document.getElementById('impStep'+i);
+    s.className='imp-step'+(i===n?' active':i<n?' done':'');
+    if(c) c.style.display=i===n?'':'none';
+  }
+  if(n===3) buildMapping();
+}
+
+function validateStep(n) {
+  if(n===1 && !impModule){toast('Selecciona un módulo','error');return false;}
+  if(n===2 && !impData.length){toast('Sube un archivo primero','error');return false;}
+  return true;
+}
+
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('dropZone').classList.remove('drag');
+  const file=e.dataTransfer.files[0];
+  if(file) processFile(file);
+}
+function handleFileSelect(e) { if(e.target.files[0]) processFile(e.target.files[0]); }
+function clearFile() {
+  impFile=null;impData=[];impWorkbook=null;
+  document.getElementById('fileInfoBox').style.display='none';
+  document.getElementById('sheetSelectorBox').style.display='none';
+  document.getElementById('dropZone').style.display='';
+  document.getElementById('btnNextStep2').disabled=true;
+}
+
+function processFile(file) {
+  impFile=file;
+  const lbl=document.getElementById('fileNameLbl');
+  const sz=document.getElementById('fileSizeLbl');
+  lbl.textContent=file.name;
+  sz.textContent=`${(file.size/1024).toFixed(1)} KB · ${file.type||'Excel/CSV'}`;
+  document.getElementById('fileInfoBox').style.display='flex';
+  document.getElementById('dropZone').style.display='none';
+  document.getElementById('impModuleName').textContent=MODULE_SCHEMAS[impModule]?.name||impModule;
+
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try {
+      const wb=XLSX.read(e.target.result,{type:'array',cellDates:true});
+      impWorkbook=wb;
+      if(wb.SheetNames.length>1){
+        const sel=document.getElementById('sheetSelect');
+        sel.innerHTML='';
+        wb.SheetNames.forEach(s=>{const o=document.createElement('option');o.value=s;o.text=s;sel.appendChild(o);});
+        document.getElementById('sheetSelectorBox').style.display='';
+        // Auto-select best sheet
+        const schema=impModule;
+        const bestSheet=wb.SheetNames.find(s=>s.toLowerCase().includes(schema))||wb.SheetNames[0];
+        sel.value=bestSheet;
+        loadSheet(bestSheet);
+      } else {
+        loadSheet(wb.SheetNames[0]);
+      }
+      document.getElementById('btnNextStep2').disabled=false;
+      toast(`Archivo cargado: ${wb.SheetNames.length} hojas detectadas`,'success');
+    } catch(err){ toast('Error al leer el archivo: '+err.message,'error'); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function loadSheet(sheetName) {
+  if(!impWorkbook) return;
+  impSheet=sheetName;
+  const ws=impWorkbook.Sheets[sheetName];
+  const raw=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+  if(!raw.length){toast('Hoja vacía','error');return;}
+  impData=raw;
+  toast(`Hoja "${sheetName}": ${raw.length-1} filas detectadas`,'info');
+}
+
+function buildMapping() {
+  if(!impData.length){toast('No hay datos para mapear','error');impGoStep(2);return;}
+  const schema=MODULE_SCHEMAS[impModule];
+  const headers=impData[0].map(h=>String(h));
+  document.getElementById('mappingInfoLbl').textContent=`${impData.length-1} filas · ${headers.length} columnas · Hoja: ${impSheet}`;
+
+  const rows=schema.fields.map(f=>{
+    // Auto-detect best column
+    const best=headers.findIndex(h=>{
+      const hl=h.toLowerCase();
+      return hl===f.ns.toLowerCase()||hl===f.df.toLowerCase()||hl.includes(f.key.toLowerCase())||hl.includes(f.label.split(' ')[0].toLowerCase());
+    });
+    const opts=headers.map((h,i)=>`<option value="${i}" ${i===best?'selected':''}>${h||'(vacío col '+i+')'}</option>`).join('');
+    const sample=best>=0&&impData[1]?String(impData[1][best]).slice(0,30):'—';
+    const reqBadge=f.required?'<span class="badge badge-red" style="font-size:8px">REQUERIDO</span>':'<span class="badge badge-gray" style="font-size:8px">opcional</span>';
+    return `<tr>
+      <td style="font-weight:500">${f.label}</td>
+      <td>${reqBadge}</td>
+      <td><select data-field="${f.key}" style="background:var(--s2);border:1px solid var(--b1);border-radius:4px;padding:5px 8px;font-size:11px;color:var(--txt);font-family:var(--mono);width:100%">
+        <option value="-1">— No mapear —</option>${opts}</select></td>
+      <td style="font-family:var(--mono);font-size:10px;color:var(--txt3)">${sample}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('mappingBody').innerHTML=rows;
+}
+
+function validateImport() {
+  const schema=MODULE_SCHEMAS[impModule];
+  const mapping={};
+  document.querySelectorAll('#mappingBody select').forEach(sel=>{
+    mapping[sel.dataset.field]=parseInt(sel.value);
+  });
+
+  const errors=[];
+  const rows=impData.slice(1).filter(r=>r.some(c=>c!==''&&c!==null));
+
+  // Validate required fields
+  let hasAllRequired=true;
+  schema.fields.filter(f=>f.required).forEach(f=>{
+    if(mapping[f.key]===-1||mapping[f.key]===undefined){
+      errors.push({type:'error',msg:`Campo requerido sin mapear: "${f.label}"`,row:'-'});
+      hasAllRequired=false;
+    }
+  });
+
+  // Check blank required cells
+  let blankCount=0;
+  rows.slice(0,50).forEach((row,ri)=>{
+    schema.fields.filter(f=>f.required).forEach(f=>{
+      if(mapping[f.key]>=0 && (!row[mapping[f.key]]&&row[mapping[f.key]]!==0)){
+        blankCount++;
+      }
+    });
+  });
+  if(blankCount>0) errors.push({type:'warning',msg:`${blankCount} celdas requeridas vacías en primeras 50 filas`,row:'múltiples'});
+
+  // Special: journal entry balance check
+  if(impModule==='asientos'&&mapping['debe']>=0&&mapping['haber']>=0){
+    const groups={};
+    rows.forEach(r=>{
+      const id=String(r[mapping['id']]||'');
+      if(!groups[id]){groups[id]={d:0,h:0};}
+      groups[id].d+=parseFloat(r[mapping['debe']])||0;
+      groups[id].h+=parseFloat(r[mapping['haber']])||0;
+    });
+    const unbalanced=Object.entries(groups).filter(([,g])=>Math.abs(g.d-g.h)>0.01);
+    if(unbalanced.length) errors.push({type:'error',msg:`${unbalanced.length} asientos descuadrados (Debe ≠ Haber)`,row:unbalanced.map(x=>x[0]).join(', ')});
+  }
+
+  const errCount=errors.filter(e=>e.type==='error').length;
+  const warnCount=errors.filter(e=>e.type==='warning').length;
+
+  let summaryHtml='';
+  if(!errCount&&!warnCount){
+    summaryHtml=`<div class="val-summary val-ok">✅ <strong>Validación exitosa.</strong> ${rows.length} filas listas para importar sin errores.</div>`;
+  } else {
+    summaryHtml=`<div class="val-summary ${errCount?'val-err':'val-warn'}">
+      ${errCount?`❌ <strong>${errCount} error(es)</strong> bloqueantes. `:''} 
+      ${warnCount?`⚠️ <strong>${warnCount} advertencia(s)</strong>.`:''} 
+      ${!errCount?`${rows.length} filas a importar.`:'Corregir errores antes de importar.'}
+    </div>`;
+    errors.forEach(e=>{
+      summaryHtml+=`<div style="display:flex;align-items:flex-start;gap:8px;padding:8px 10px;background:var(--s2);border:1px solid var(--b1);border-radius:4px;margin-bottom:6px;font-size:11px;border-left:3px solid ${e.type==='error'?'var(--red)':'var(--orange)'}">
+        <span>${e.type==='error'?'❌':'⚠️'}</span>
+        <div><div>${e.msg}</div><div style="font-family:var(--mono);font-size:9px;color:var(--txt3);margin-top:2px">Fila: ${e.row}</div></div>
+      </div>`;
+    });
+  }
+  document.getElementById('valSummary').innerHTML=summaryHtml;
+
+  // Preview
+  const previewRows=rows.slice(0,8);
+  const visFields=schema.fields.filter(f=>mapping[f.key]>=0);
+  document.getElementById('previewHead').innerHTML='<tr>'+visFields.map(f=>`<th>${f.label}</th>`).join('')+'</tr>';
+  document.getElementById('previewBody').innerHTML=previewRows.map(row=>{
+    const cells=visFields.map(f=>{
+      const v=mapping[f.key]>=0?String(row[mapping[f.key]]||''):'—';
+      const isErr=f.required&&!v;
+      return `<td class="${isErr?'cell-err':''}">${v.slice(0,40)}</td>`;
+    }).join('');
+    return `<tr>${cells}</tr>`;
+  }).join('');
+
+  document.getElementById('importReadyLbl').textContent=errCount?`${errCount} errores — no se puede importar`:`✓ ${rows.length} registros listos`;
+  document.getElementById('btnRunImport').disabled=!!errCount;
+  impGoStep(4);
+}
+
+function runImport() {
+  impGoStep(5);
+  const schema=MODULE_SCHEMAS[impModule];
+  const mapping={};
+  document.querySelectorAll('#mappingBody select').forEach(sel=>{
+    mapping[sel.dataset.field]=parseInt(sel.value);
+  });
+  const rows=impData.slice(1).filter(r=>r.some(c=>c!==''&&c!==null));
+
+  const log=document.getElementById('importLog');
+  const prog=document.getElementById('importProg');
+  log.innerHTML='';
+  let count=0;
+
+  function addLog(msg,cls='log-info'){log.innerHTML+=`<div class="${cls}">${msg}</div>`;log.scrollTop=9999;}
+
+  addLog(`[${new Date().toLocaleTimeString()}] Iniciando importación — Módulo: ${schema.name}`,'log-info');
+  addLog(`[INFO] ${rows.length} filas a procesar...`,'log-info');
+
+  let i=0;
+  const interval=setInterval(()=>{
+    if(i>=rows.length){
+      clearInterval(interval);
+      prog.style.width='100%';
+      addLog(`[OK] Importación completada: ${count} registros procesados`,'log-ok');
+      document.getElementById('resIcon').textContent='✅';
+      document.getElementById('resTitle').textContent=`${count} registros importados`;
+      document.getElementById('resDesc').textContent=`${schema.name} actualizado correctamente`;
+      document.getElementById('resActions').style.display='block';
+      toast(`✅ ${count} registros de ${schema.name} importados`,'success');
+      return;
+    }
+    const row=rows[i];
+    const obj={};
+    schema.fields.forEach(f=>{if(mapping[f.key]>=0)obj[f.key]=row[mapping[f.key]];});
+
+    // Write to ERP data
+    if(impModule==='clientes'){
+      const exists=ERP.customers.findIndex(c=>c.id===obj.id);
+      if(exists>=0) ERP.customers[exists]={...ERP.customers[exists],...obj};
+      else ERP.customers.push({...obj,country:'Chile'});
+    } else if(impModule==='cuentas'){
+      const exists=ERP.accounts.findIndex(a=>a.number===String(obj.number||obj.external_id));
+      if(exists>=0) ERP.accounts[exists]={...ERP.accounts[exists],...obj};
+      else ERP.accounts.push({...obj,type_fixed:obj.type});
+    } else if(impModule==='asientos'){
+      ERP.journals.push({...obj,debe:parseFloat(obj.debe)||0,haber:parseFloat(obj.haber)||0});
+    } else if(impModule==='facturas'){
+      ERP.invoices.push({...obj,subtotal:parseFloat(obj.subtotal)||0,iva:parseFloat(obj.iva)||0,total:parseFloat(obj.total)||0});
+    } else if(impModule==='bsc'){
+      const exists=ERP.bsc.findIndex(b=>b.indicador===obj.indicador);
+      if(exists>=0) ERP.bsc[exists]={...ERP.bsc[exists],...obj};
+      else ERP.bsc.push(obj);
+    } else if(impModule==='presupuesto'){
+      const exists=ERP.budget.findIndex(b=>b.mes===obj.mes);
+      if(exists>=0) ERP.budget[exists]={...ERP.budget[exists],...obj};
+      else ERP.budget.push(obj);
+    }
+
+    count++;
+    if(i%5===0) addLog(`[${i+1}/${rows.length}] Procesado: ${Object.values(obj)[0]||'fila '+(i+1)}`,'log-ok');
+    prog.style.width=`${Math.round((i+1)/rows.length*100)}%`;
+    i++;
+  }, 40);
+}
+
+function resetImport() {
+  impModule=''; impFile=null; impData=[]; impWorkbook=null; impStep=1;
+  document.querySelectorAll('.mod-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('btnNextStep1').disabled=true;
+  clearFile();
+  impGoStep(1);
+}
+
+function downloadCurrentData() {
+  const wb=XLSX.utils.book_new();
+  const coa=ERP.accounts.map(a=>[a.external_id,a.number,a.name,a.type_fixed,a.subsidiary]);
+  coa.unshift(['External ID','Account Number','Account Name','Account Type','Subsidiary']);
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(coa),'NS_Accounts_CSV');
+
+  const cust=ERP.customers.map(c=>[c.id,c.id,c.name,'F','Chile',c.currency,c.terms,'','','Av. Ejemplo 123',c.city,c.country,c.rut]);
+  cust.unshift(['External ID','Entity ID','Company Name','Individual','Subsidiary','Currency','Terms','Email','Phone','Address 1','City','Country','Tax ID']);
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(cust),'NS_Customers_CSV');
+
+  const bsc=ERP.bsc.map(b=>[b.perspectiva,b.objetivo,b.indicador,b.meta,b.resultado,b.semaforo]);
+  bsc.unshift(['Perspectiva','Objetivo','Indicador','Meta','Resultado','Semaforo']);
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(bsc),'BSC_Financiero');
+
+  const budget=ERP.budget.map(b=>[b.mes,b.presupuesto,b.real,b.variacion]);
+  budget.unshift(['Mes','Ventas_Presupuesto','Ventas_Real','Variacion']);
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(budget),'Presupuesto_vs_Real');
+
+  XLSX.writeFile(wb,'NexusERP_Export_Chile_2025.xlsx');
+  toast('Datos exportados a Excel','success');
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderDashboard();
+</script>
+</body>
+</html>
